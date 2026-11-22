@@ -8,6 +8,7 @@ import hashlib
 import secrets
 import mimetypes
 import urllib.request
+import threading
 from datetime import datetime, date, timedelta
 from typing import Optional, List
 
@@ -41,16 +42,6 @@ else:
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base.metadata.create_all(bind=engine)
 
-def preparar_reticula():
-    db = SessionLocal()
-    try:
-        if db.query(Materia).count() == 0:
-            inicializar_reticula_itp(db)
-    finally:
-        db.close()
-
-preparar_reticula()
-
 app = FastAPI(title="Syntax Alpha - Portafolio ITP", version="12.0.0")
 
 # INICIALIZACIÓN DEL CLIENTE GEMINI
@@ -65,6 +56,19 @@ app.add_middleware(
 )
 
 app.mount("/archivos", StaticFiles(directory=UPLOAD_DIR), name="archivos")
+
+def preparar_reticula():
+    db = SessionLocal()
+    try:
+        if db.query(Materia).count() == 0:
+            inicializar_reticula_itp(db)
+    finally:
+        db.close()
+
+# AQUÍ ESTÁ EL TRUCO: Ejecutamos la base de datos en un hilo separado
+@app.on_event("startup")
+def startup_event():
+    threading.Thread(target=preparar_reticula).start()
 
 def get_db():
     db = SessionLocal()
