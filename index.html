@@ -49,85 +49,81 @@
     const { useState, useEffect, useRef } = React;
     const API_BASE = window.location.origin.includes("http") ? window.location.origin : "http://localhost:8000";
 
-    // Materias que NO deben aparecer en la cuadrícula de 9 semestres
+    // Materias fuera de la retícula principal
     const MATERIAS_OCULTAS = ["Servicio Social", "Residencia Profesional", "Actividades Complementarias"];
 
-    // MAPA COMPLETO USANDO EL NOMBRE EXACTO DE LA MATERIA COMO LLAVE
+    // MAPA EXACTO BASADO EN EL DOCUMENTO DE SERIACIÓN
     const RETICULA_DEPENDENCIAS = {
       // 1er Semestre
-      "Cálculo Diferencial": { previas: [], siguientes: ["Cálculo Integral", "Matemáticas Aplicadas a Comunicaciones"] },
+      "Cálculo Diferencial": { previas: [], siguientes: ["Cálculo Integral"] },
       "Fundamentos de Programación": { previas: [], siguientes: ["Programación Orientada a Objetos"] },
-      "Matemáticas Discretas I": { previas: [], siguientes: ["Matemáticas Discretas II"] },
-      "Introducción a las TICs": { previas: [], siguientes: ["Fundamentos de Redes"] },
+      "Matemáticas Discretas I": { previas: [], siguientes: ["Matemáticas Discretas II", "Fundamentos de Redes"] },
+      "Introducción a las TIC": { previas: [], siguientes: [] }, // Nota: En el doc dice "Introducción a las TIC"
       "Taller de Ética": { previas: [], siguientes: [] },
       "Fundamentos de Investigación": { previas: [], siguientes: [] },
 
       // 2do Semestre
-      "Cálculo Integral": { previas: ["Cálculo Diferencial"], siguientes: ["Matemáticas para la Toma de Decisiones"] },
-      "Programación Orientada a Objetos": { previas: ["Fundamentos de Programación"], siguientes: ["Estructura y Organización de Datos"] },
-      "Matemáticas Discretas II": { previas: ["Matemáticas Discretas I"], siguientes: ["Matemáticas Aplicadas a Comunicaciones"] },
-      "Álgebra Lineal": { previas: [], siguientes: ["Matemáticas Aplicadas a Comunicaciones"] },
-      "Contabilidad y Costos": { previas: [], siguientes: ["Matemáticas para la Toma de Decisiones"] },
-      "Probabilidad y Estadística": { previas: [], siguientes: ["Matemáticas para la Toma de Decisiones"] },
+      "Cálculo Integral": { previas: ["Cálculo Diferencial"], siguientes: ["Matemáticas Aplicadas a Comunicaciones"] },
+      "Programación Orientada a Objetos": { previas: ["Fundamentos de Programación"], siguientes: ["Estructuras y Organización de Datos"] },
+      "Matemáticas Discretas II": { previas: ["Matemáticas Discretas I"], siguientes: [] },
+      "Álgebra Lineal": { previas: [], siguientes: ["Matemáticas para la Toma de Decisiones"] },
+      "Contabilidad y Costos": { previas: [], siguientes: [] },
+      "Probabilidad y Estadística": { previas: [], siguientes: ["Fundamentos de Redes"] },
 
       // 3er Semestre
-      "Matemáticas Aplicadas a Comunicaciones": { previas: ["Cálculo Diferencial", "Matemáticas Discretas II", "Álgebra Lineal"], siguientes: ["Análisis de Señales y Sistemas de Comunicación"] },
-      "Estructura y Organización de Datos": { previas: ["Programación Orientada a Objetos"], siguientes: ["Fundamentos de Bases de Datos"] },
-      "Matemáticas para la Toma de Decisiones": { previas: ["Cálculo Integral", "Contabilidad y Costos", "Probabilidad y Estadística"], siguientes: ["Ingeniería del Conocimiento"] },
-      "Desarrollo Sustentable": { previas: [], siguientes: [] },
-      "Electricidad y Magnetismo": { previas: [], siguientes: ["Fundamentos de Redes"] },
-      "Fundamentos de Redes": { previas: ["Introducción a las TICs", "Electricidad y Magnetismo"], siguientes: ["Redes de Computadoras"] },
+      "Matemáticas Aplicadas a Comunicaciones": { previas: ["Cálculo Integral"], siguientes: ["Análisis de Señales y Sistemas de Comunicación"] },
+      "Estructuras y Organización de Datos": { previas: ["Programación Orientada a Objetos"], siguientes: ["Análisis de Señales y Sistemas de Comunicación"] }, // Nota: el doc dice "Estructuras" (plural)
+      "Matemáticas para la Toma de Decisiones": { previas: ["Álgebra Lineal"], siguientes: [] },
+      "Desarrollo Sustentable": { previas: [], siguientes: ["Desarrollo de Emprendedores"] },
+      "Electricidad y Magnetismo": { previas: [], siguientes: ["Circuitos Eléctricos y Electrónicos"] },
+      "Fundamentos de Redes": { previas: ["Matemáticas Discretas I", "Probabilidad y Estadística"], siguientes: ["Redes de Computadoras"] },
 
       // 4to Semestre
-      "Análisis de Señales y Sistemas de Comunicación": { previas: ["Matemáticas Aplicadas a Comunicaciones"], siguientes: ["Telecomunicaciones"] },
-      "Fundamentos de Bases de Datos": { previas: ["Estructura y Organización de Datos"], siguientes: ["Taller de Bases de Datos"] },
+      "Análisis de Señales y Sistemas de Comunicación": { previas: ["Matemáticas Aplicadas a Comunicaciones", "Estructuras y Organización de Datos"], siguientes: ["Telecomunicaciones"] },
+      "Fundamentos de Base de Datos": { previas: [], siguientes: ["Taller de Base de Datos", "Programación II"] },
       "Sistemas Operativos I": { previas: [], siguientes: ["Sistemas Operativos II"] },
-      "Desarrollo de Emprendedores": { previas: [], siguientes: ["Negocios Electrónicos I"] },
-      "Circuitos Eléctricos y Electrónicos": { previas: [], siguientes: ["Arquitectura de Computadoras"] },
+      "Desarrollo de Emprendedores": { previas: ["Desarrollo Sustentable"], siguientes: ["Administración Gerencial"] }, // por confirmar, pero lo ponemos
+      "Circuitos Eléctricos y Electrónicos": { previas: ["Electricidad y Magnetismo"], siguientes: ["Arquitectura de Computadoras"] },
       "Redes de Computadoras": { previas: ["Fundamentos de Redes"], siguientes: ["Redes Emergentes"] },
 
       // 5to Semestre
       "Telecomunicaciones": { previas: ["Análisis de Señales y Sistemas de Comunicación"], siguientes: ["Tecnologías Inalámbricas"] },
-      "Taller de Bases de Datos": { previas: ["Fundamentos de Bases de Datos"], siguientes: ["Base de Datos Distribuidas"] },
-      "Sistemas Operativos II": { previas: ["Sistemas Operativos I"], siguientes: ["Administración y Seguridad de Redes"] },
-      "Arquitectura de Computadoras": { previas: ["Circuitos Eléctricos y Electrónicos"], siguientes: ["Interacción Humano Computadora"] },
-      "Programación II": { previas: [], siguientes: ["Programación Web"] },
+      "Taller de Base de Datos": { previas: ["Fundamentos de Base de Datos"], siguientes: ["Base de Datos Distribuidas", "Programación Web"] },
+      "Programación II": { previas: ["Fundamentos de Base de Datos"], siguientes: ["Programación Web"] },
+      "Sistemas Operativos II": { previas: ["Sistemas Operativos I"], siguientes: [] },
+      "Arquitectura de Computadoras": { previas: ["Circuitos Eléctricos y Electrónicos"], siguientes: [] },
+      "Redes Emergentes": { previas: ["Redes de Computadoras"], siguientes: ["Administración y Seguridad de Redes"] },
 
       // 6to Semestre
       "Tecnologías Inalámbricas": { previas: ["Telecomunicaciones"], siguientes: [] },
-      "Base de Datos Distribuidas": { previas: ["Taller de Bases de Datos"], siguientes: [] },
-      "Interacción Humano Computadora": { previas: ["Arquitectura de Computadoras"], siguientes: ["Ingeniería del Conocimiento"] },
-      "Ingeniería de Software": { previas: ["Interacción Humano Computadora"], siguientes: ["Taller de Ingeniería de Software"] },
-      "Taller de Ingeniería de Software": { previas: ["Ingeniería de Software"], siguientes: ["Administración de Proyectos"] },
-      "Negocios Electrónicos I": { previas: ["Desarrollo de Emprendedores"], siguientes: ["Negocios Electrónicos II"] },
-      "Taller de Investigación I": { previas: [], siguientes: ["Taller de Investigación II"] },
+      "Base de Datos Distribuidas": { previas: ["Taller de Base de Datos"], siguientes: [] },
+      "Programación Web": { previas: ["Programación II", "Taller de Base de Datos"], siguientes: ["Desarrollo de Aplicaciones para Dispositivos Móviles", "Taller de Ingeniería de Software"] },
+      "Ingeniería de Software": { previas: [], siguientes: ["Taller de Ingeniería de Software"] },
+      "Interacción Humano Computadora": { previas: [], siguientes: [] },
+      "Administración y Seguridad de Redes": { previas: ["Redes Emergentes"], siguientes: ["SQL para Exploración de Datos"] },
 
       // 7mo Semestre
-      "Administración y Seguridad de Redes": { previas: ["Sistemas Operativos II"], siguientes: [] },
-      "Redes Emergentes": { previas: ["Redes de Computadoras"], siguientes: [] },
-      "Programación Web": { previas: ["Programación II"], siguientes: ["Desarrollo de Aplicaciones para Dispositivos Móviles"] },
-      "Ingeniería del Conocimiento": { previas: ["Matemáticas para la Toma de Decisiones", "Interacción Humano Computadora"], siguientes: [] },
-      "Administración Gerencial": { previas: [], siguientes: ["Administración de Proyectos"] },
-      "Taller de Investigación II": { previas: ["Taller de Investigación I"], siguientes: [] },
-      "Administración de Proyectos": { previas: ["Taller de Ingeniería de Software", "Administración Gerencial"], siguientes: [] },
-      "Negocios Electrónicos II": { previas: ["Negocios Electrónicos I"], siguientes: [] },
+      "Taller de Investigación I": { previas: [], siguientes: ["Taller de Investigación II"] },
+      "Negocios Electrónicos I": { previas: [], siguientes: ["Negocios Electrónicos II"] },
+      "Desarrollo de Aplicaciones para Dispositivos Móviles": { previas: ["Programación Web"], siguientes: ["Auditoría en Tecnologías de la Información"] },
+      "Taller de Ingeniería de Software": { previas: ["Ingeniería de Software", "Programación Web"], siguientes: [] },
+      "Administración Gerencial": { previas: ["Desarrollo de Emprendedores"], siguientes: ["Administración de Proyectos"] }, // por confirmar entrada
+      "SQL para Exploración de Datos": { previas: ["Administración y Seguridad de Redes"], siguientes: [] },
 
-      // 8vo Semestre (Especialidad)
-      "Almacenes de Datos": { previas: [], siguientes: ["Minería de Datos"] },
-      "Sistemas Web con Servicios": { previas: [], siguientes: ["Fundamentos de Internet de las cosas"] },
-      "Cubos OLAP para inteligencia empresarial": { previas: [], siguientes: ["Ciberseguridad"] },
-      "Minería de Datos": { previas: ["Almacenes de Datos"], siguientes: ["Aprendizaje Máquina"] },
-      "Fundamentos de Internet de las cosas": { previas: ["Sistemas Web con Servicios"], siguientes: ["Programación de Aplicaciones para Ambientes Inteligentes"] },
-      "Ciberseguridad": { previas: ["Cubos OLAP para inteligencia empresarial"], siguientes: ["Internet de las cosas Avanzado"] },
-      "Aprendizaje Máquina": { previas: ["Minería de Datos"], siguientes: ["Big Data"] },
-      "Programación de Aplicaciones para Ambientes Inteligentes": { previas: ["Fundamentos de Internet de las cosas"], siguientes: ["Internet de las cosas Avanzado"] },
-      "Auditoría en Tecnologías de Información": { previas: [], siguientes: [] },
+      // 8vo Semestre
+      "Taller de Investigación II": { previas: ["Taller de Investigación I"], siguientes: ["Estadística para Análisis de Datos"] },
+      "Negocios Electrónicos II": { previas: ["Negocios Electrónicos I"], siguientes: ["Herramientas Avanzadas para el Análisis de Datos"] },
+      "Auditoría en Tecnologías de la Información": { previas: ["Desarrollo de Aplicaciones para Dispositivos Móviles"], siguientes: ["Programación para Análisis de Datos"] },
+      "Ingeniería del Conocimiento": { previas: [], siguientes: ["Programación para Análisis de Datos"] },
+      "Administración de Proyectos": { previas: ["Administración Gerencial"], siguientes: [] },
+      "Introducción al Aprendizaje Automático": { previas: ["Programación para Análisis de Datos"], siguientes: ["Exploración de Bases de Datos No Relacionales"] },
 
-      // 9no Semestre
-      "Big Data": { previas: ["Aprendizaje Máquina"], siguientes: ["Cómputo en la Nube"] },
-      "Internet de las cosas Avanzado": { previas: ["Ciberseguridad", "Programación de Aplicaciones para Ambientes Inteligentes"], siguientes: [] },
-      "Cómputo en la Nube": { previas: ["Big Data"], siguientes: [] },
-      "Desarrollo de Aplicaciones para Dispositivos Móviles": { previas: ["Programación Web"], siguientes: [] }
+      // Módulo de Especialidad (Análisis de Datos)
+      "Estadística para Análisis de Datos": { previas: ["Taller de Investigación II"], siguientes: [] },
+      "Herramientas Avanzadas para el Análisis de Datos": { previas: ["Negocios Electrónicos II"], siguientes: [] },
+      "Programación para Análisis de Datos": { previas: ["Auditoría en Tecnologías de la Información", "Ingeniería del Conocimiento"], siguientes: ["Introducción al Aprendizaje Automático"] },
+      "Ciberseguridad": { previas: [], siguientes: [] }, // Conexión por confirmar, lo dejamos sin flechas fijas
+      "Exploración de Bases de Datos No Relacionales": { previas: ["Introducción al Aprendizaje Automático"], siguientes: [] }
     };
 
     function PortafolioITPApp() {
@@ -382,11 +378,11 @@
                     <div className="bg-gradient-to-r from-blue-900/50 to-slate-900/50 border border-blue-500/30 text-blue-200 text-center py-3 rounded-xl font-bold text-sm shadow-[0_0_15px_rgba(59,130,246,0.1)] sticky top-20 z-10 backdrop-blur-md">{sem}° Semestre</div>
                     
                     {(materias || [])
-                      .filter((m) => m.semestre === sem && !MATERIAS_OCULTAS.includes(m.nombre)) // <-- FILTRO PARA QUITAR RESIDENCIA, ETC.
+                      .filter((m) => m.semestre === sem && !MATERIAS_OCULTAS.includes(m.nombre))
                       .map((m) => {
                       const tieneEvidencias = m.total_evidencias > 0;
                       
-                      // Evaluamos por NOMBRE, no por clave
+                      // Evaluamos por nombre exacto
                       const depsFoco = materiaFoco ? (RETICULA_DEPENDENCIAS[materiaFoco.nombre] || { previas: [], siguientes: [] }) : { previas: [], siguientes: [] };
                       const isFoco = materiaFoco?.id === m.id;
                       const isPrevia = materiaFoco && depsFoco.previas.includes(m.nombre);
@@ -457,7 +453,7 @@
                     <label className="block text-xs font-bold text-blue-400 mb-1.5 uppercase tracking-wider">Materia *</label>
                     <select value={materiaSeleccionada} onChange={(e) => setMateriaSeleccionada(e.target.value)} className="w-full p-4 rounded-xl bg-slate-950/50 border border-slate-700 text-sm text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all outline-none appearance-none">
                       {(materias || [])
-                        .filter(m => !MATERIAS_OCULTAS.includes(m.nombre)) // <-- TAMBIÉN SE OCULTAN AQUÍ
+                        .filter(m => !MATERIAS_OCULTAS.includes(m.nombre))
                         .map((m) => (<option key={m.id} value={m.id}>[{m.semestre}°] {m.clave} - {m.nombre}</option>))}
                     </select>
                   </div>
