@@ -49,16 +49,16 @@
     const { useState, useEffect, useRef } = React;
     const API_BASE = window.location.origin.includes("http") ? window.location.origin : "http://localhost:8000";
 
-    // Materias fuera de la retícula principal
+    // Materias fuera de la retícula principal (se ocultan de la cuadrícula y del dropdown)
     const MATERIAS_OCULTAS = ["Servicio Social", "Residencia Profesional", "Actividades Complementarias"];
 
-    // MAPA EXACTO BASADO EN EL DOCUMENTO DE SERIACIÓN
+    // MAPA EXACTO BASADO EN EL DOCUMENTO DE SERIACIÓN (Word)
     const RETICULA_DEPENDENCIAS = {
       // 1er Semestre
       "Cálculo Diferencial": { previas: [], siguientes: ["Cálculo Integral"] },
       "Fundamentos de Programación": { previas: [], siguientes: ["Programación Orientada a Objetos"] },
       "Matemáticas Discretas I": { previas: [], siguientes: ["Matemáticas Discretas II", "Fundamentos de Redes"] },
-      "Introducción a las TIC": { previas: [], siguientes: [] }, // Nota: En el doc dice "Introducción a las TIC"
+      "Introducción a las TIC": { previas: [], siguientes: [] },
       "Taller de Ética": { previas: [], siguientes: [] },
       "Fundamentos de Investigación": { previas: [], siguientes: [] },
 
@@ -72,7 +72,7 @@
 
       // 3er Semestre
       "Matemáticas Aplicadas a Comunicaciones": { previas: ["Cálculo Integral"], siguientes: ["Análisis de Señales y Sistemas de Comunicación"] },
-      "Estructuras y Organización de Datos": { previas: ["Programación Orientada a Objetos"], siguientes: ["Análisis de Señales y Sistemas de Comunicación"] }, // Nota: el doc dice "Estructuras" (plural)
+      "Estructuras y Organización de Datos": { previas: ["Programación Orientada a Objetos"], siguientes: ["Análisis de Señales y Sistemas de Comunicación"] },
       "Matemáticas para la Toma de Decisiones": { previas: ["Álgebra Lineal"], siguientes: [] },
       "Desarrollo Sustentable": { previas: [], siguientes: ["Desarrollo de Emprendedores"] },
       "Electricidad y Magnetismo": { previas: [], siguientes: ["Circuitos Eléctricos y Electrónicos"] },
@@ -82,7 +82,7 @@
       "Análisis de Señales y Sistemas de Comunicación": { previas: ["Matemáticas Aplicadas a Comunicaciones", "Estructuras y Organización de Datos"], siguientes: ["Telecomunicaciones"] },
       "Fundamentos de Base de Datos": { previas: [], siguientes: ["Taller de Base de Datos", "Programación II"] },
       "Sistemas Operativos I": { previas: [], siguientes: ["Sistemas Operativos II"] },
-      "Desarrollo de Emprendedores": { previas: ["Desarrollo Sustentable"], siguientes: ["Administración Gerencial"] }, // por confirmar, pero lo ponemos
+      "Desarrollo de Emprendedores": { previas: ["Desarrollo Sustentable"], siguientes: ["Administración Gerencial"] },
       "Circuitos Eléctricos y Electrónicos": { previas: ["Electricidad y Magnetismo"], siguientes: ["Arquitectura de Computadoras"] },
       "Redes de Computadoras": { previas: ["Fundamentos de Redes"], siguientes: ["Redes Emergentes"] },
 
@@ -107,7 +107,7 @@
       "Negocios Electrónicos I": { previas: [], siguientes: ["Negocios Electrónicos II"] },
       "Desarrollo de Aplicaciones para Dispositivos Móviles": { previas: ["Programación Web"], siguientes: ["Auditoría en Tecnologías de la Información"] },
       "Taller de Ingeniería de Software": { previas: ["Ingeniería de Software", "Programación Web"], siguientes: [] },
-      "Administración Gerencial": { previas: ["Desarrollo de Emprendedores"], siguientes: ["Administración de Proyectos"] }, // por confirmar entrada
+      "Administración Gerencial": { previas: ["Desarrollo de Emprendedores"], siguientes: ["Administración de Proyectos"] },
       "SQL para Exploración de Datos": { previas: ["Administración y Seguridad de Redes"], siguientes: [] },
 
       // 8vo Semestre
@@ -122,7 +122,7 @@
       "Estadística para Análisis de Datos": { previas: ["Taller de Investigación II"], siguientes: [] },
       "Herramientas Avanzadas para el Análisis de Datos": { previas: ["Negocios Electrónicos II"], siguientes: [] },
       "Programación para Análisis de Datos": { previas: ["Auditoría en Tecnologías de la Información", "Ingeniería del Conocimiento"], siguientes: ["Introducción al Aprendizaje Automático"] },
-      "Ciberseguridad": { previas: [], siguientes: [] }, // Conexión por confirmar, lo dejamos sin flechas fijas
+      "Ciberseguridad": { previas: [], siguientes: [] },
       "Exploración de Bases de Datos No Relacionales": { previas: ["Introducción al Aprendizaje Automático"], siguientes: [] }
     };
 
