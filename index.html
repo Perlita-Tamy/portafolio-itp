@@ -166,6 +166,65 @@
     .lamp-btn:hover { background-position: 100% 0; transform: translateY(-1px); box-shadow: 0 10px 36px color-mix(in srgb, var(--lamp) 50%, transparent), inset 0 1px 0 rgba(255,255,255,0.5); }
     .lamp-btn:disabled { opacity: 0.6; cursor: wait; }
     .lamp-link { color: var(--lamp); font-weight: 700; }
+
+    /* ===== Luz que sigue al puntero + textura ===== */
+    .pointer-light { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.6s;
+      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--lamp) 16%, transparent), transparent 70%); }
+    .lamp-room.on .pointer-light { opacity: 1; }
+    .noise { position: absolute; inset: 0; pointer-events: none; opacity: 0.07; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+    /* ===== Cajas del código ===== */
+    .otp-row { display: flex; justify-content: center; gap: 0.6rem; }
+    .otp-box {
+      width: 3.3rem; height: 4rem; border-radius: 0.95rem; text-align: center; font-size: 1.7rem; font-weight: 800;
+      font-family: ui-monospace, monospace; color: #fff; outline: none; caret-color: var(--lamp);
+      background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.16);
+      transition: border-color 0.2s, box-shadow 0.25s, transform 0.2s, background 0.2s;
+    }
+    .otp-box:focus { border-color: var(--lamp); background: rgba(255,255,255,0.12); transform: translateY(-3px);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--lamp) 22%, transparent), 0 10px 24px color-mix(in srgb, var(--lamp) 25%, transparent); }
+    .otp-box.lleno { border-color: color-mix(in srgb, var(--lamp) 60%, transparent); animation: otp-pop 0.28s ease; }
+    @keyframes otp-pop { 0% { transform: scale(0.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    .otp-error .otp-box { border-color: #f87171; box-shadow: 0 0 0 3px rgba(248,113,113,0.18); }
+    .otp-shake { animation: otp-shake 0.45s cubic-bezier(.36,.07,.19,.97); }
+    @keyframes otp-shake { 10%,90% { transform: translateX(-2px); } 20%,80% { transform: translateX(4px); } 30%,50%,70% { transform: translateX(-8px); } 40%,60% { transform: translateX(8px); } }
+    @media (max-width: 420px) { .otp-box { width: 2.6rem; height: 3.3rem; font-size: 1.35rem; } .otp-row { gap: 0.4rem; } }
+
+    /* ===== Acceso concedido ===== */
+    .lamp-card.granted { border-color: rgba(52,211,153,0.55); box-shadow: 0 0 90px rgba(52,211,153,0.3), 0 30px 70px rgba(0,0,0,0.55); }
+    .acceso-ok { text-align: center; animation: fade-up 0.5s ease both; }
+    @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .blob-wrap { position: relative; width: 220px; height: 220px; margin: 1.5rem auto 1rem; display: grid; place-items: center; }
+    .blob-glow { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(52,211,153,0.55), transparent 65%); filter: blur(18px); animation: glow-in 0.8s ease both; }
+    .blob {
+      width: 120px; height: 120px; background: radial-gradient(circle at 35% 30%, #a7f3d0, #10b981 55%, #047857);
+      border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+      box-shadow: 0 0 40px rgba(16,185,129,0.7), inset -10px -14px 30px rgba(4,120,87,0.6);
+      animation: blob-in 0.7s cubic-bezier(.2,1.4,.4,1) both, blob-morph 3s ease-in-out infinite 0.7s;
+    }
+    @keyframes blob-in { from { transform: scale(0) rotate(-90deg); } to { transform: scale(1) rotate(0); } }
+    @keyframes glow-in { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }
+    @keyframes blob-morph {
+      0%,100% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; transform: rotate(0) scale(1); }
+      33% { border-radius: 63% 37% 41% 59% / 55% 62% 38% 45%; transform: rotate(60deg) scale(1.05); }
+      66% { border-radius: 38% 62% 55% 45% / 62% 38% 62% 38%; transform: rotate(-40deg) scale(0.97); }
+    }
+    .fleck { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%;
+      background: hsl(calc(var(--i) * 60), 85%, 65%); opacity: 0; box-shadow: 0 0 10px currentColor;
+      animation: fleck 2s ease-out calc(0.25s + var(--i) * 0.08s) infinite; }
+    @keyframes fleck {
+      0% { opacity: 0; transform: rotate(calc(var(--i) * 60deg)) translateX(10px) scale(0.4); }
+      25% { opacity: 1; }
+      100% { opacity: 0; transform: rotate(calc(var(--i) * 60deg + 90deg)) translateX(95px) scale(1); }
+    }
+    .blob-check { position: absolute; width: 56px; height: 56px; }
+    .blob-check path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 40; stroke-dashoffset: 40; animation: check-draw 0.45s ease 0.6s forwards; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25)); }
+    @keyframes check-draw { to { stroke-dashoffset: 0; } }
+    .acceso-barra { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 0.5rem; }
+    .acceso-barra span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #10b981, #6ee7b7); animation: barra 2.3s ease forwards; }
+    @keyframes barra { to { width: 100%; } }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased">
@@ -462,10 +521,99 @@
       useEffect(() => { cargarDatosUsuario(); }, [usuarioActivo]);
       useEffect(() => { if (vistaActual === "auth") setLamparaOn(false); }, [vistaActual]);
 
+      // ===== Código de acceso (OTP) + animación de acceso concedido =====
+      const [accesoConcedido, setAccesoConcedido] = useState(false);
+      const [nombreBienvenida, setNombreBienvenida] = useState("");
+      const [shakeOTP, setShakeOTP] = useState(0);
+      const [esperaReenvio, setEsperaReenvio] = useState(0);
+      const roomRef = useRef(null);
+
+      useEffect(() => {
+        if (esperaReenvio <= 0) return;
+        const id = setTimeout(() => setEsperaReenvio(s => s - 1), 1000);
+        return () => clearTimeout(id);
+      }, [esperaReenvio]);
+
+      const irAVerificacion = (correo, msg) => {
+        setCorreoEnProceso(correo); setDigitosOTP(["", "", "", "", "", ""]);
+        setErrorAuth({ tipo: "ok", msg }); setModoAuth("verificar_correo"); setEsperaReenvio(30);
+        setTimeout(() => inputsRef.current[0]?.focus(), 350);
+      };
+
+      const entrarConAnimacion = (usuario) => {
+        localStorage.setItem("itp_usuario_sesion", JSON.stringify(usuario));
+        setNombreBienvenida((usuario.nombre || "").split(" ")[0]);
+        setErrorAuth(null); setAccesoConcedido(true);
+        setTimeout(async () => {
+          setUsuarioActivo(usuario); await cargarDatosUsuario(usuario);
+          setVistaActual("portafolio"); setAccesoConcedido(false);
+        }, 2400);
+      };
+
+      const verificarCodigo = async (codigoUnido) => {
+        if (procesandoAuth) return;
+        setErrorAuth(null);
+        if (codigoUnido.length !== 6) { setErrorAuth({ tipo: "error", msg: "Ingresa los 6 dígitos." }); setShakeOTP(n => n + 1); return; }
+        setProcesandoAuth(true);
+        const fd = new FormData(); fd.append("correo", correoEnProceso); fd.append("codigo", codigoUnido);
+        try {
+          const res = await fetch(`${API_BASE}/api/auth/verificar-correo`, { method: "POST", body: fd });
+          const data = await res.json();
+          if (res.ok && data.usuario) { entrarConAnimacion(data.usuario); }
+          else {
+            setErrorAuth({ tipo: "error", msg: data.detail || "Código incorrecto." });
+            setShakeOTP(n => n + 1); setDigitosOTP(["", "", "", "", "", ""]);
+            setTimeout(() => inputsRef.current[0]?.focus(), 450);
+          }
+        } catch { setErrorAuth({ tipo: "error", msg: "Error de conexión." }); setShakeOTP(n => n + 1); }
+        finally { setProcesandoAuth(false); }
+      };
+
+      const llenarDesde = (index, texto) => {
+        const nums = texto.replace(/[^0-9]/g, "").split("");
+        if (!nums.length) return;
+        const nuevos = [...digitosOTP];
+        let i = index;
+        nums.forEach(n => { if (i < 6) nuevos[i++] = n; });
+        setDigitosOTP(nuevos);
+        const sig = Math.min(i, 5);
+        inputsRef.current[sig]?.focus();
+        if (nuevos.every(d => d !== "")) verificarCodigo(nuevos.join(""));
+      };
+
       const cambiarDigitoOTP = (index, valor) => {
-        const soloNumero = valor.replace(/[^0-9]/g, "").slice(-1);
-        const nuevos = [...digitosOTP]; nuevos[index] = soloNumero; setDigitosOTP(nuevos);
-        if (soloNumero && index < 5 && inputsRef.current[index + 1]) inputsRef.current[index + 1].focus();
+        const soloNumeros = valor.replace(/[^0-9]/g, "");
+        if (soloNumeros.length > 1) { llenarDesde(index, soloNumeros); return; } // autollenado del celular
+        const nuevos = [...digitosOTP]; nuevos[index] = soloNumeros.slice(-1); setDigitosOTP(nuevos);
+        if (soloNumeros && index < 5) inputsRef.current[index + 1]?.focus();
+        if (nuevos.every(d => d !== "")) verificarCodigo(nuevos.join(""));
+      };
+
+      const teclaOTP = (index, e) => {
+        if (e.key === "Backspace" && !digitosOTP[index] && index > 0) {
+          e.preventDefault();
+          const nuevos = [...digitosOTP]; nuevos[index - 1] = ""; setDigitosOTP(nuevos);
+          inputsRef.current[index - 1]?.focus();
+        } else if (e.key === "ArrowLeft" && index > 0) { e.preventDefault(); inputsRef.current[index - 1]?.focus(); }
+        else if (e.key === "ArrowRight" && index < 5) { e.preventDefault(); inputsRef.current[index + 1]?.focus(); }
+      };
+
+      const reenviarCodigo = async () => {
+        if (esperaReenvio > 0) return;
+        const fd = new FormData(); fd.append("correo", correoEnProceso);
+        try {
+          const res = await fetch(`${API_BASE}/api/auth/reenviar-codigo`, { method: "POST", body: fd });
+          const data = await res.json();
+          if (res.ok) { setErrorAuth({ tipo: "ok", msg: "Te enviamos un código nuevo." }); setDigitosOTP(["", "", "", "", "", ""]); setEsperaReenvio(30); inputsRef.current[0]?.focus(); }
+          else setErrorAuth({ tipo: "error", msg: data.detail || "No se pudo reenviar." });
+        } catch { setErrorAuth({ tipo: "error", msg: "Error de conexión." }); }
+      };
+
+      const moverLuzPuntero = (e) => {
+        const el = roomRef.current; if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        el.style.setProperty("--my", `${e.clientY - r.top}px`);
       };
 
       const manejarRegistro = async (e) => {
@@ -477,28 +625,12 @@
         try {
           const res = await fetch(`${API_BASE}/api/auth/registro`, { method: "POST", body: fd });
           const data = await res.json();
-          if (res.ok && data.requiere_verificacion) {
-            setCorreoEnProceso(data.correo); setDigitosOTP(["", "", "", "", "", ""]);
-            setErrorAuth({ tipo: "ok", msg: `Código enviado a ${data.correo}.` }); setModoAuth("verificar_correo");
-          } else { setErrorAuth({ tipo: "error", msg: data.detail || "Error al registrar." }); }
+          if (res.ok && data.requiere_verificacion) { irAVerificacion(data.correo, `Código enviado a ${data.correo}.`); }
+          else { setErrorAuth({ tipo: "error", msg: data.detail || "Error al registrar." }); }
         } catch { setErrorAuth({ tipo: "error", msg: "Error de conexión." }); } finally { setProcesandoAuth(false); }
       };
 
-      const manejarVerificarCorreo = async (e) => {
-        e.preventDefault(); setErrorAuth(null);
-        const codigoUnido = digitosOTP.join("");
-        if (codigoUnido.length !== 6) { setErrorAuth({ tipo: "error", msg: "Ingresa los 6 dígitos." }); return; }
-        setProcesandoAuth(true);
-        const fd = new FormData(); fd.append("correo", correoEnProceso); fd.append("codigo", codigoUnido);
-        try {
-          const res = await fetch(`${API_BASE}/api/auth/verificar-correo`, { method: "POST", body: fd });
-          const data = await res.json();
-          if (res.ok && data.usuario) {
-            localStorage.setItem("itp_usuario_sesion", JSON.stringify(data.usuario));
-            setUsuarioActivo(data.usuario); await cargarDatosUsuario(data.usuario); setVistaActual("portafolio");
-          } else { setErrorAuth({ tipo: "error", msg: data.detail || "Código incorrecto." }); }
-        } catch { setErrorAuth({ tipo: "error", msg: "Error." }); } finally { setProcesandoAuth(false); }
-      };
+      const manejarVerificarCorreo = (e) => { e.preventDefault(); verificarCodigo(digitosOTP.join("")); };
 
       const manejarLogin = async (e) => {
         e.preventDefault(); setErrorAuth(null); setProcesandoAuth(true);
@@ -506,10 +638,9 @@
         try {
           const res = await fetch(`${API_BASE}/api/auth/login`, { method: "POST", body: fd });
           const data = await res.json();
-          if (res.ok && data.usuario) {
-            localStorage.setItem("itp_usuario_sesion", JSON.stringify(data.usuario));
-            setUsuarioActivo(data.usuario); await cargarDatosUsuario(data.usuario); setVistaActual("portafolio");
-          } else { setErrorAuth({ tipo: "error", msg: data.detail || "Credenciales incorrectas." }); }
+          if (res.ok && data.usuario) { entrarConAnimacion(data.usuario); }
+          else if (res.ok && data.requiere_verificacion) { irAVerificacion(data.correo, data.mensaje || "Verifica tu cuenta para entrar."); }
+          else { setErrorAuth({ tipo: "error", msg: data.detail || "Credenciales incorrectas." }); }
         } catch { setErrorAuth({ tipo: "error", msg: "Error." }); } finally { setProcesandoAuth(false); }
       };
 
@@ -587,9 +718,11 @@
 
           {/* AUTH — Cuarto con lámpara */}
           {vistaActual === "auth" && (
-            <section className={`lamp-room ${lamparaOn ? "on" : ""}`} style={{ "--lamp": colorLampara }}>
+            <section ref={roomRef} onPointerMove={moverLuzPuntero} className={`lamp-room ${lamparaOn ? "on" : ""} ${accesoConcedido ? "granted" : ""}`} style={{ "--lamp": accesoConcedido ? "#34d399" : colorLampara }}>
               <TechFondo />
               <div className="lamp-ambient"></div>
+              <div className="pointer-light"></div>
+              <div className="noise"></div>
 
               <div className="lamp-colors" title="Color de la luz">
                 {COLORES_LAMPARA.map((c) => (
@@ -649,7 +782,20 @@
                 </div>
 
                 {/* FORMULARIO */}
-                <div className="lamp-card" aria-hidden={!lamparaOn} {...(!lamparaOn ? { inert: "" } : {})}>
+                <div className={`lamp-card ${accesoConcedido ? "granted" : ""}`} aria-hidden={!lamparaOn} {...(!lamparaOn ? { inert: "" } : {})}>
+                  {accesoConcedido ? (
+                    <div className="acceso-ok">
+                      <h2 className="lamp-title">¡Acceso concedido!</h2>
+                      <p className="lamp-sub">Bienvenido{nombreBienvenida ? `, ${nombreBienvenida}` : ""}. Entrando a tu portafolio…</p>
+                      <div className="blob-wrap">
+                        <div className="blob-glow"></div>
+                        <div className="blob"></div>
+                        {[0,1,2,3,4,5].map(i => <span key={i} className="fleck" style={{ "--i": i }}></span>)}
+                        <svg className="blob-check" viewBox="0 0 52 52"><path d="M14 27 l8 8 l16 -17" /></svg>
+                      </div>
+                      <div className="acceso-barra"><span></span></div>
+                    </div>
+                  ) : (<>
                   <div className="text-center mb-6">
                     <img src="logo.png" alt="Syntax Alpha" className="w-14 h-14 object-contain mx-auto mb-4 rounded-xl" style={{ filter: "drop-shadow(0 0 12px var(--lamp))" }} />
                     <h2 className="lamp-title">
@@ -658,7 +804,7 @@
                     <p className="lamp-sub">
                       {modoAuth === "login" ? "Inicia sesión para entrar a tu portafolio"
                         : modoAuth === "registro" ? "Empieza a construir tu portafolio académico"
-                        : <>Enviamos un código a <span className="font-mono lamp-link">{correoEnProceso}</span></>}
+                        : <>Escribe el código de 6 dígitos que enviamos a <span className="font-mono lamp-link">{correoEnProceso}</span></>}
                     </p>
                   </div>
 
@@ -691,13 +837,29 @@
 
                   {modoAuth === "verificar_correo" && (
                     <form onSubmit={manejarVerificarCorreo} className="space-y-6">
-                      <div className="flex justify-center gap-2">
+                      <div key={shakeOTP} className={`otp-row ${shakeOTP ? "otp-shake" : ""} ${errorAuth?.tipo === "error" ? "otp-error" : ""}`}>
                         {digitosOTP.map((dig, idx) => (
-                          <input key={idx} ref={el => inputsRef.current[idx] = el} type="text" inputMode="numeric" maxLength="1" value={dig} onChange={e => cambiarDigitoOTP(idx, e.target.value)} className="lamp-input !w-11 !px-0 h-14 text-center text-2xl font-mono font-extrabold" />
+                          <input key={idx} ref={el => inputsRef.current[idx] = el}
+                            type="text" inputMode="numeric" autoComplete={idx === 0 ? "one-time-code" : "off"}
+                            maxLength={idx === 0 ? 6 : 1} value={dig} disabled={procesandoAuth}
+                            aria-label={`Dígito ${idx + 1}`}
+                            onChange={e => cambiarDigitoOTP(idx, e.target.value)}
+                            onKeyDown={e => teclaOTP(idx, e)}
+                            onPaste={e => { e.preventDefault(); llenarDesde(idx, e.clipboardData.getData("text")); }}
+                            onFocus={e => e.target.select()}
+                            className={`otp-box ${dig ? "lleno" : ""}`} />
                         ))}
                       </div>
-                      <button type="submit" disabled={procesandoAuth} className="lamp-btn">{procesandoAuth ? "Verificando..." : "Verificar"}</button>
-                      <p className="text-center text-xs text-slate-500">¿Correo equivocado? <button type="button" onClick={() => { setModoAuth("registro"); setErrorAuth(null); }} className="no-shine lamp-link">Volver</button></p>
+                      {procesandoAuth && <p className="text-center text-sm text-slate-300 animate-pulse">Verificando…</p>}
+                      <button type="submit" disabled={procesandoAuth} className="lamp-btn">Verificar</button>
+                      <div className="text-center text-sm text-slate-400 space-y-1.5">
+                        <p>¿No te llegó?{" "}
+                          {esperaReenvio > 0
+                            ? <span className="text-slate-500">Reenviar en {esperaReenvio}s</span>
+                            : <button type="button" onClick={reenviarCodigo} className="no-shine lamp-link">Reenviar código</button>}
+                        </p>
+                        <p><button type="button" onClick={() => { setModoAuth("registro"); setErrorAuth(null); }} className="no-shine text-slate-500 hover:text-slate-300 text-xs">← Usar otro correo</button></p>
+                      </div>
                     </form>
                   )}
 
@@ -715,6 +877,7 @@
                       <p className="text-center text-xs text-slate-500 pt-1">¿No tienes cuenta? <button type="button" onClick={() => { setModoAuth("registro"); setErrorAuth(null); }} className="no-shine lamp-link">Crear una</button></p>
                     </form>
                   )}
+                  </>)}
                 </div>
               </div>
             </section>
