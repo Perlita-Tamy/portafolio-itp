@@ -36,97 +36,303 @@
     .reticula-box {
       transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
+
+    /* ===== BOTONES: Shine Sweep (todos) ===== */
+    button:not(.no-shine), .btn-shine { position: relative; overflow: hidden; isolation: isolate; }
+    button:not(.no-shine)::after, .btn-shine::after {
+      content: ""; position: absolute; top: 0; left: -75%; width: 50%; height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.45), transparent);
+      transform: skewX(-20deg); pointer-events: none; z-index: 1;
+    }
+    button:not(.no-shine):not(:disabled):hover::after, .btn-shine:hover::after { animation: shine 0.8s ease; }
+    @keyframes shine { 100% { left: 150%; } }
+
+    /* ===== BOTONES: Gradient Move (CTA principales) ===== */
+    .btn-gradient {
+      background: linear-gradient(90deg, #2563eb, #06b6d4, #10b981, #6366f1, #2563eb) !important;
+      background-size: 300% 100% !important;
+      transition: background-position 0.7s ease, transform 0.2s ease, box-shadow 0.3s ease !important;
+    }
+    .btn-gradient:hover { background-position: 100% 0 !important; box-shadow: 0 0 28px rgba(6,182,212,0.45) !important; }
+
+    /* ===== CUARTO DE LA LÁMPARA (Login / Registro) ===== */
+    .lamp-room {
+      --lamp: #f5c451;
+      position: relative; overflow: hidden;
+      min-height: calc(100vh - 81px);
+      background: #06070b;
+      display: flex; align-items: center; justify-content: center;
+      padding: 2.5rem 1rem;
+    }
+    .lamp-stars span {
+      position: absolute; border-radius: 9999px; background: #fff;
+      opacity: 0.15; animation: twinkle 4s ease-in-out infinite;
+    }
+    .lamp-room.on .lamp-stars span { opacity: 0.35; }
+    @keyframes twinkle { 0%,100% { transform: scale(1); } 50% { transform: scale(0.4); opacity: 0.05; } }
+
+    .lamp-ambient {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      background:
+        radial-gradient(ellipse 55% 60% at 38% 62%, color-mix(in srgb, var(--lamp) 26%, transparent), transparent 70%),
+        radial-gradient(ellipse 40% 35% at 30% 40%, color-mix(in srgb, var(--lamp) 14%, transparent), transparent 70%);
+      transition: opacity 0.7s ease, background 0.6s ease;
+    }
+    .lamp-room.on .lamp-ambient { opacity: 1; }
+
+    .lamp-colors {
+      position: absolute; top: 1.25rem; right: 1.25rem; z-index: 5;
+      display: flex; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 9999px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    }
+    .lamp-dot {
+      width: 16px; height: 16px; border-radius: 9999px; cursor: pointer;
+      border: 2px solid transparent; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .lamp-dot:hover { transform: scale(1.2); }
+    .lamp-dot.activo { border-color: #fff; box-shadow: 0 0 12px var(--lamp); }
+
+    .lamp-stage {
+      position: relative; z-index: 2; width: 100%; max-width: 980px;
+      display: flex; align-items: center; justify-content: center; gap: 2rem;
+    }
+    @media (max-width: 860px) { .lamp-stage { flex-direction: column; gap: 0; } .lamp-svg { transform: scale(0.8); } }
+
+    .lamp-wrap { position: relative; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+    .lamp-svg { overflow: visible; }
+    .lamp-beam { opacity: 0; transition: opacity 0.5s ease; mix-blend-mode: screen; }
+    .lamp-room.on .lamp-beam { opacity: 1; animation: flicker 0.5s steps(1) 1; }
+    @keyframes flicker { 0% { opacity: 0.2; } 20% { opacity: 1; } 35% { opacity: 0.4; } 50% { opacity: 1; } }
+    .lamp-bulb { fill: #2a2b31; transition: fill 0.4s ease, filter 0.4s ease; }
+    .lamp-room.on .lamp-bulb { fill: var(--lamp); filter: drop-shadow(0 0 10px var(--lamp)) drop-shadow(0 0 24px var(--lamp)); }
+    .lamp-rim { fill: #0d0e12; transition: fill 0.4s ease; }
+    .lamp-room.on .lamp-rim { fill: color-mix(in srgb, var(--lamp) 55%, #000); }
+    .lamp-joint { fill: #1b1c21; stroke: #4b4d57; stroke-width: 2; transition: stroke 0.4s; }
+    .lamp-room.on .lamp-joint { stroke: var(--lamp); }
+    .lamp-knob { cursor: grab; touch-action: none; outline: none; }
+    .lamp-knob:active { cursor: grabbing; }
+    .lamp-knob:focus-visible circle { stroke: #fff; stroke-width: 2; }
+    .lamp-knob circle { fill: #cfa64a; transition: fill 0.4s; }
+    .lamp-room.on .lamp-knob circle { fill: var(--lamp); }
+
+    .lamp-hint {
+      margin-top: -0.5rem; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: #64748b; font-weight: 700; cursor: pointer; user-select: none;
+      animation: hint-pulse 2.2s ease-in-out infinite;
+    }
+    .lamp-room.on .lamp-hint { animation: none; color: color-mix(in srgb, var(--lamp) 70%, #94a3b8); }
+    @keyframes hint-pulse { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+    .lamp-card {
+      width: 100%; max-width: 400px; border-radius: 1.5rem; padding: 2rem;
+      background: rgba(17, 18, 24, 0.82); backdrop-filter: blur(14px);
+      border: 1px solid color-mix(in srgb, var(--lamp) 22%, rgba(255,255,255,0.06));
+      box-shadow: 0 0 70px color-mix(in srgb, var(--lamp) 16%, transparent), 0 30px 60px rgba(0,0,0,0.5);
+      opacity: 0; transform: translateX(40px) scale(0.96); filter: blur(6px); pointer-events: none;
+      transition: opacity 0.7s ease 0.15s, transform 0.7s cubic-bezier(0.2,0.8,0.2,1) 0.15s, filter 0.7s ease 0.15s, border-color 0.5s, box-shadow 0.5s;
+    }
+    .lamp-room.on .lamp-card { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+    @media (max-width: 860px) { .lamp-card { transform: translateY(30px) scale(0.96); } }
+
+    .lamp-title { color: #fff; font-weight: 800; font-size: 1.6rem; line-height: 1.1; }
+    .lamp-sub { color: #94a3b8; font-size: 0.82rem; margin-top: 0.4rem; }
+    .lamp-tabs { display: flex; gap: 0.25rem; padding: 0.3rem; border-radius: 0.8rem; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.05); }
+    .lamp-tab { flex: 1; padding: 0.55rem; border-radius: 0.6rem; font-size: 0.8rem; font-weight: 700; color: #64748b; transition: all 0.25s; }
+    .lamp-tab:hover { color: #cbd5e1; }
+    .lamp-tab.activo { background: color-mix(in srgb, var(--lamp) 16%, #1e2029); color: #fff; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lamp) 35%, transparent); }
+    .lamp-label { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 0.35rem; color: color-mix(in srgb, var(--lamp) 75%, #cbd5e1); }
+    .lamp-input {
+      width: 100%; padding: 0.8rem 0.95rem; border-radius: 0.75rem; font-size: 0.875rem; color: #fff; outline: none;
+      background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.09); transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .lamp-input::placeholder { color: #475569; }
+    .lamp-input:focus { border-color: var(--lamp); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lamp) 18%, transparent); }
+    .lamp-btn {
+      width: 100%; padding: 0.95rem; border-radius: 0.8rem; font-weight: 800; font-size: 0.875rem; color: #0b0c10;
+      background: linear-gradient(90deg, var(--lamp), color-mix(in srgb, var(--lamp) 70%, #fff), var(--lamp));
+      background-size: 200% 100%; transition: background-position 0.6s ease, box-shadow 0.3s, transform 0.2s;
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--lamp) 30%, transparent);
+    }
+    .lamp-btn:hover { background-position: 100% 0; transform: translateY(-1px); box-shadow: 0 10px 34px color-mix(in srgb, var(--lamp) 45%, transparent); }
+    .lamp-btn:disabled { opacity: 0.6; cursor: wait; }
+    .lamp-link { color: var(--lamp); font-weight: 700; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased" onClick={() => setMateriaFoco(null)}>
-  
-  <div className="fixed inset-0 bg-[url('fondo.png')] bg-cover bg-center opacity-10 pointer-events-none z-0 mix-blend-screen"></div>
-  <div className="fixed inset-0 bg-gradient-to-br from-slate-950 via-slate-900/90 to-blue-950/40 pointer-events-none z-0"></div>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased">
 
-  <div id="root" className="relative z-10"></div>
+  <div class="fixed inset-0 bg-gradient-to-br from-slate-950 via-slate-900/90 to-blue-950/40 pointer-events-none z-0"></div>
+
+  <div id="root" class="relative z-10"></div>
 
   <script type="text/babel">
     const { useState, useEffect, useRef } = React;
     const API_BASE = window.location.origin.includes("http") ? window.location.origin : "http://localhost:8000";
 
-    // Materias fuera de la retícula principal (se ocultan de la cuadrícula y del dropdown)
-    const MATERIAS_OCULTAS = ["Servicio Social", "Residencia Profesional", "Actividades Complementarias"];
-
-    // MAPA EXACTO BASADO EN EL DOCUMENTO DE SERIACIÓN (Word)
-    const RETICULA_DEPENDENCIAS = {
-      // 1er Semestre
-      "Cálculo Diferencial": { previas: [], siguientes: ["Cálculo Integral"] },
-      "Fundamentos de Programación": { previas: [], siguientes: ["Programación Orientada a Objetos"] },
-      "Matemáticas Discretas I": { previas: [], siguientes: ["Matemáticas Discretas II", "Fundamentos de Redes"] },
-      "Introducción a las TIC": { previas: [], siguientes: [] },
-      "Taller de Ética": { previas: [], siguientes: [] },
-      "Fundamentos de Investigación": { previas: [], siguientes: [] },
-
-      // 2do Semestre
-      "Cálculo Integral": { previas: ["Cálculo Diferencial"], siguientes: ["Matemáticas Aplicadas a Comunicaciones"] },
-      "Programación Orientada a Objetos": { previas: ["Fundamentos de Programación"], siguientes: ["Estructuras y Organización de Datos"] },
-      "Matemáticas Discretas II": { previas: ["Matemáticas Discretas I"], siguientes: [] },
-      "Álgebra Lineal": { previas: [], siguientes: ["Matemáticas para la Toma de Decisiones"] },
-      "Contabilidad y Costos": { previas: [], siguientes: [] },
-      "Probabilidad y Estadística": { previas: [], siguientes: ["Fundamentos de Redes"] },
-
-      // 3er Semestre
-      "Matemáticas Aplicadas a Comunicaciones": { previas: ["Cálculo Integral"], siguientes: ["Análisis de Señales y Sistemas de Comunicación"] },
-      "Estructuras y Organización de Datos": { previas: ["Programación Orientada a Objetos"], siguientes: ["Análisis de Señales y Sistemas de Comunicación"] },
-      "Matemáticas para la Toma de Decisiones": { previas: ["Álgebra Lineal"], siguientes: [] },
-      "Desarrollo Sustentable": { previas: [], siguientes: ["Desarrollo de Emprendedores"] },
-      "Electricidad y Magnetismo": { previas: [], siguientes: ["Circuitos Eléctricos y Electrónicos"] },
-      "Fundamentos de Redes": { previas: ["Matemáticas Discretas I", "Probabilidad y Estadística"], siguientes: ["Redes de Computadoras"] },
-
-      // 4to Semestre
-      "Análisis de Señales y Sistemas de Comunicación": { previas: ["Matemáticas Aplicadas a Comunicaciones", "Estructuras y Organización de Datos"], siguientes: ["Telecomunicaciones"] },
-      "Fundamentos de Base de Datos": { previas: [], siguientes: ["Taller de Base de Datos", "Programación II"] },
-      "Sistemas Operativos I": { previas: [], siguientes: ["Sistemas Operativos II"] },
-      "Desarrollo de Emprendedores": { previas: ["Desarrollo Sustentable"], siguientes: ["Administración Gerencial"] },
-      "Circuitos Eléctricos y Electrónicos": { previas: ["Electricidad y Magnetismo"], siguientes: ["Arquitectura de Computadoras"] },
-      "Redes de Computadoras": { previas: ["Fundamentos de Redes"], siguientes: ["Redes Emergentes"] },
-
-      // 5to Semestre
-      "Telecomunicaciones": { previas: ["Análisis de Señales y Sistemas de Comunicación"], siguientes: ["Tecnologías Inalámbricas"] },
-      "Taller de Base de Datos": { previas: ["Fundamentos de Base de Datos"], siguientes: ["Base de Datos Distribuidas", "Programación Web"] },
-      "Programación II": { previas: ["Fundamentos de Base de Datos"], siguientes: ["Programación Web"] },
-      "Sistemas Operativos II": { previas: ["Sistemas Operativos I"], siguientes: [] },
-      "Arquitectura de Computadoras": { previas: ["Circuitos Eléctricos y Electrónicos"], siguientes: [] },
-      "Redes Emergentes": { previas: ["Redes de Computadoras"], siguientes: ["Administración y Seguridad de Redes"] },
-
-      // 6to Semestre
-      "Tecnologías Inalámbricas": { previas: ["Telecomunicaciones"], siguientes: [] },
-      "Base de Datos Distribuidas": { previas: ["Taller de Base de Datos"], siguientes: [] },
-      "Programación Web": { previas: ["Programación II", "Taller de Base de Datos"], siguientes: ["Desarrollo de Aplicaciones para Dispositivos Móviles", "Taller de Ingeniería de Software"] },
-      "Ingeniería de Software": { previas: [], siguientes: ["Taller de Ingeniería de Software"] },
-      "Interacción Humano Computadora": { previas: [], siguientes: [] },
-      "Administración y Seguridad de Redes": { previas: ["Redes Emergentes"], siguientes: ["SQL para Exploración de Datos"] },
-
-      // 7mo Semestre
-      "Taller de Investigación I": { previas: [], siguientes: ["Taller de Investigación II"] },
-      "Negocios Electrónicos I": { previas: [], siguientes: ["Negocios Electrónicos II"] },
-      "Desarrollo de Aplicaciones para Dispositivos Móviles": { previas: ["Programación Web"], siguientes: ["Auditoría en Tecnologías de la Información"] },
-      "Taller de Ingeniería de Software": { previas: ["Ingeniería de Software", "Programación Web"], siguientes: [] },
-      "Administración Gerencial": { previas: ["Desarrollo de Emprendedores"], siguientes: ["Administración de Proyectos"] },
-      "SQL para Exploración de Datos": { previas: ["Administración y Seguridad de Redes"], siguientes: [] },
-
-      // 8vo Semestre
-      "Taller de Investigación II": { previas: ["Taller de Investigación I"], siguientes: ["Estadística para Análisis de Datos"] },
-      "Negocios Electrónicos II": { previas: ["Negocios Electrónicos I"], siguientes: ["Herramientas Avanzadas para el Análisis de Datos"] },
-      "Auditoría en Tecnologías de la Información": { previas: ["Desarrollo de Aplicaciones para Dispositivos Móviles"], siguientes: ["Programación para Análisis de Datos"] },
-      "Ingeniería del Conocimiento": { previas: [], siguientes: ["Programación para Análisis de Datos"] },
-      "Administración de Proyectos": { previas: ["Administración Gerencial"], siguientes: [] },
-      "Introducción al Aprendizaje Automático": { previas: ["Programación para Análisis de Datos"], siguientes: ["Exploración de Bases de Datos No Relacionales"] },
-
-      // Módulo de Especialidad (Análisis de Datos)
-      "Estadística para Análisis de Datos": { previas: ["Taller de Investigación II"], siguientes: [] },
-      "Herramientas Avanzadas para el Análisis de Datos": { previas: ["Negocios Electrónicos II"], siguientes: [] },
-      "Programación para Análisis de Datos": { previas: ["Auditoría en Tecnologías de la Información", "Ingeniería del Conocimiento"], siguientes: ["Introducción al Aprendizaje Automático"] },
-      "Ciberseguridad": { previas: [], siguientes: [] },
-      "Exploración de Bases de Datos No Relacionales": { previas: ["Introducción al Aprendizaje Automático"], siguientes: [] }
+    // Función para quitar acentos, mayúsculas y espacios extra
+    const normalizar = (texto) => {
+      if (!texto) return "";
+      return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
     };
 
+    // LISTA BLANCA ESTRICTA BASADA EN EL DOCUMENTO WORD
+    const MATERIAS_VALIDAS = [
+      "Cálculo Diferencial", "Fundamentos de Programación", "Matemáticas Discretas I", "Introducción a las TIC", "Taller de Ética", "Fundamentos de Investigación",
+      "Cálculo Integral", "Programación Orientada a Objetos", "Matemáticas Discretas II", "Álgebra Lineal", "Contabilidad y Costos", "Probabilidad y Estadística",
+      "Matemáticas Aplicadas a Comunicaciones", "Estructuras y Organización de Datos", "Matemáticas para la Toma de Decisiones", "Desarrollo Sustentable", "Electricidad y Magnetismo", "Fundamentos de Redes",
+      "Análisis de Señales y Sistemas de Comunicación", "Fundamentos de Base de Datos", "Sistemas Operativos I", "Desarrollo de Emprendedores", "Circuitos Eléctricos y Electrónicos", "Redes de Computadoras",
+      "Telecomunicaciones", "Taller de Base de Datos", "Programación II", "Sistemas Operativos II", "Arquitectura de Computadoras", "Redes Emergentes",
+      "Tecnologías Inalámbricas", "Base de Datos Distribuidas", "Programación Web", "Ingeniería de Software", "Interacción Humano Computadora", "Administración y Seguridad de Redes",
+      "Taller de Investigación I", "Negocios Electrónicos I", "Desarrollo de Aplicaciones para Dispositivos Móviles", "Taller de Ingeniería de Software", "Administración Gerencial", "SQL para Exploración de Datos",
+      "Taller de Investigación II", "Negocios Electrónicos II", "Auditoría en Tecnologías de la Información", "Ingeniería del Conocimiento", "Administración de Proyectos", "Introducción al Aprendizaje Automático",
+      "Estadística para Análisis de Datos", "Herramientas Avanzadas para el Análisis de Datos", "Programación para Análisis de Datos", "Ciberseguridad", "Exploración de Bases de Datos No Relacionales"
+    ].map(normalizar);
+
+    // MAPA DE CONEXIONES EXACTO DEL DOCUMENTO (Llaves normalizadas)
+    const MAPA_CONEXIONES = {
+      "calculo diferencial": { previas: [], siguientes: ["calculo integral"] },
+      "fundamentos de programacion": { previas: [], siguientes: ["programacion orientada a objetos"] },
+      "matematicas discretas i": { previas: [], siguientes: ["matematicas discretas ii", "fundamentos de redes"] },
+      "introduccion a las tic": { previas: [], siguientes: [] },
+      "taller de etica": { previas: [], siguientes: [] },
+      "fundamentos de investigacion": { previas: [], siguientes: [] },
+      "calculo integral": { previas: ["calculo diferencial"], siguientes: ["matematicas aplicadas a comunicaciones"] },
+      "programacion orientada a objetos": { previas: ["fundamentos de programacion"], siguientes: ["estructuras y organizacion de datos"] },
+      "matematicas discretas ii": { previas: ["matematicas discretas i"], siguientes: [] },
+      "algebra lineal": { previas: [], siguientes: ["matematicas para la toma de decisiones"] },
+      "contabilidad y costos": { previas: [], siguientes: [] },
+      "probabilidad y estadistica": { previas: [], siguientes: ["fundamentos de redes"] },
+      "matematicas aplicadas a comunicaciones": { previas: ["calculo integral"], siguientes: ["analisis de senales y sistemas de comunicacion"] },
+      "estructuras y organizacion de datos": { previas: ["programacion orientada a objetos"], siguientes: ["analisis de senales y sistemas de comunicacion"] },
+      "matematicas para la toma de decisiones": { previas: ["algebra lineal"], siguientes: [] },
+      "desarrollo sustentable": { previas: [], siguientes: ["desarrollo de emprendedores"] },
+      "electricidad y magnetismo": { previas: [], siguientes: ["circuitos electricos y electronicos"] },
+      "fundamentos de redes": { previas: ["matematicas discretas i", "probabilidad y estadistica"], siguientes: ["redes de computadoras"] },
+      "analisis de senales y sistemas de comunicacion": { previas: ["matematicas aplicadas a comunicaciones", "estructuras y organizacion de datos"], siguientes: ["telecomunicaciones"] },
+      "fundamentos de base de datos": { previas: [], siguientes: ["taller de base de datos", "programacion ii"] },
+      "sistemas operativos i": { previas: [], siguientes: ["sistemas operativos ii"] },
+      "desarrollo de emprendedores": { previas: ["desarrollo sustentable"], siguientes: ["administracion gerencial"] },
+      "circuitos electricos y electronicos": { previas: ["electricidad y magnetismo"], siguientes: ["arquitectura de computadoras"] },
+      "redes de computadoras": { previas: ["fundamentos de redes"], siguientes: ["redes emergentes"] },
+      "telecomunicaciones": { previas: ["analisis de senales y sistemas de comunicacion"], siguientes: ["tecnologias inalambricas"] },
+      "taller de base de datos": { previas: ["fundamentos de base de datos"], siguientes: ["base de datos distribuidas", "programacion web"] },
+      "programacion ii": { previas: ["fundamentos de base de datos"], siguientes: ["programacion web"] },
+      "sistemas operativos ii": { previas: ["sistemas operativos i"], siguientes: [] },
+      "arquitectura de computadoras": { previas: ["circuitos electricos y electronicos"], siguientes: [] },
+      "redes emergentes": { previas: ["redes de computadoras"], siguientes: ["administracion y seguridad de redes"] },
+      "tecnologias inalambricas": { previas: ["telecomunicaciones"], siguientes: [] },
+      "base de datos distribuidas": { previas: ["taller de base de datos"], siguientes: [] },
+      "programacion web": { previas: ["programacion ii", "taller de base de datos"], siguientes: ["desarrollo de aplicaciones para dispositivos moviles", "taller de ingenieria de software"] },
+      "ingenieria de software": { previas: [], siguientes: ["taller de ingenieria de software"] },
+      "interaccion humano computadora": { previas: [], siguientes: [] },
+      "administracion y seguridad de redes": { previas: ["redes emergentes"], siguientes: ["sql para exploracion de datos"] },
+      "taller de investigacion i": { previas: [], siguientes: ["taller de investigacion ii"] },
+      "negocios electronicos i": { previas: [], siguientes: ["negocios electronicos ii"] },
+      "desarrollo de aplicaciones para dispositivos moviles": { previas: ["programacion web"], siguientes: ["auditoria en tecnologias de la informacion"] },
+      "taller de ingenieria de software": { previas: ["ingenieria de software", "programacion web"], siguientes: [] },
+      "administracion gerencial": { previas: ["desarrollo de emprendedores"], siguientes: ["administracion de proyectos"] },
+      "sql para exploracion de datos": { previas: ["administracion y seguridad de redes"], siguientes: [] },
+      "taller de investigacion ii": { previas: ["taller de investigacion i"], siguientes: ["estadistica para analisis de datos"] },
+      "negocios electronicos ii": { previas: ["negocios electronicos i"], siguientes: ["herramientas avanzadas para el analisis de datos"] },
+      "auditoria en tecnologias de la informacion": { previas: ["desarrollo de aplicaciones para dispositivos moviles"], siguientes: ["programacion para analisis de datos"] },
+      "ingenieria del conocimiento": { previas: [], siguientes: ["programacion para analisis de datos"] },
+      "administracion de proyectos": { previas: ["administracion gerencial"], siguientes: [] },
+      "introduccion al aprendizaje automatico": { previas: ["programacion para analisis de datos"], siguientes: ["exploracion de bases de datos no relacionales"] },
+      "estadistica para analisis de datos": { previas: ["taller de investigacion ii"], siguientes: [] },
+      "herramientas avanzadas para el analisis de datos": { previas: ["negocios electronicos ii"], siguientes: [] },
+      "programacion para analisis de datos": { previas: ["auditoria en tecnologias de la informacion", "ingenieria del conocimiento"], siguientes: ["introduccion al aprendizaje automatico"] },
+      "ciberseguridad": { previas: [], siguientes: [] },
+      "exploracion de bases de datos no relacionales": { previas: ["introduccion al aprendizaje automatico"], siguientes: [] }
+    };
+
+    // Colores de la lámpara del login
+    const COLORES_LAMPARA = [
+      { nombre: "Cálida", valor: "#f5c451" },
+      { nombre: "Cian", valor: "#38bdf8" },
+      { nombre: "Rosa", valor: "#f472b6" },
+      { nombre: "Verde", valor: "#4ade80" },
+      { nombre: "Blanca", valor: "#e2e8f0" },
+    ];
+
     function PortafolioITPApp() {
+      // Lámpara (pantalla de acceso)
+      const [lamparaOn, setLamparaOn] = useState(false);
+      const [colorLampara, setColorLampara] = useState(() => {
+        try { return localStorage.getItem("itp_color_lampara") || COLORES_LAMPARA[0].valor; } catch { return COLORES_LAMPARA[0].valor; }
+      });
+      const [jalon, setJalon] = useState(0);
+      const [verPassword, setVerPassword] = useState(false);
+      const jalonRef = useRef(0);
+      const arrastreRef = useRef(null);
+      const animRef = useRef(null);
+      const [estrellas] = useState(() => Array.from({ length: 70 }, () => ({
+        x: Math.random() * 100, y: Math.random() * 100, r: Math.random() * 2 + 1, d: Math.random() * 4
+      })));
+
+      const ponerJalon = (v) => { jalonRef.current = v; setJalon(v); };
+
+      const sonidoClick = (encendiendo) => {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const o = ctx.createOscillator(); const g = ctx.createGain();
+          o.type = "square"; o.frequency.value = encendiendo ? 900 : 520;
+          g.gain.setValueAtTime(0.05, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.06);
+          o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.07);
+          setTimeout(() => ctx.close(), 200);
+        } catch {}
+      };
+
+      const alternarLampara = () => {
+        setLamparaOn((prev) => { sonidoClick(!prev); return !prev; });
+      };
+
+      // Regresa el cordón con rebote
+      const regresarCordon = () => {
+        cancelAnimationFrame(animRef.current);
+        const desde = jalonRef.current; const t0 = performance.now();
+        const paso = (t) => {
+          const p = Math.min(1, (t - t0) / 650);
+          ponerJalon(desde * Math.cos(p * Math.PI * 3) * Math.pow(1 - p, 2));
+          if (p < 1) animRef.current = requestAnimationFrame(paso);
+        };
+        animRef.current = requestAnimationFrame(paso);
+      };
+
+      // Jalón automático (clic o teclado)
+      const jalarAuto = () => {
+        cancelAnimationFrame(animRef.current);
+        const t0 = performance.now();
+        const bajar = (t) => {
+          const p = Math.min(1, (t - t0) / 130);
+          ponerJalon(30 * p);
+          if (p < 1) animRef.current = requestAnimationFrame(bajar);
+          else { alternarLampara(); regresarCordon(); }
+        };
+        animRef.current = requestAnimationFrame(bajar);
+      };
+
+      const iniciarJalon = (e) => {
+        e.preventDefault(); cancelAnimationFrame(animRef.current);
+        arrastreRef.current = { y0: e.clientY - jalonRef.current, max: 0 };
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+      };
+      const moverJalon = (e) => {
+        if (!arrastreRef.current) return;
+        const dy = Math.max(0, Math.min(70, e.clientY - arrastreRef.current.y0));
+        arrastreRef.current.max = Math.max(arrastreRef.current.max, dy);
+        ponerJalon(dy);
+      };
+      const soltarJalon = () => {
+        if (!arrastreRef.current) return;
+        const { max } = arrastreRef.current; arrastreRef.current = null;
+        if (max < 4) { jalarAuto(); return; }      // fue un clic
+        if (max > 22) alternarLampara();           // jalón suficiente
+        regresarCordon();
+      };
+
+      useEffect(() => { try { localStorage.setItem("itp_color_lampara", colorLampara); } catch {} }, [colorLampara]);
+      useEffect(() => () => cancelAnimationFrame(animRef.current), []);
+
       const [usuarioActivo, setUsuarioActivo] = useState(() => {
         try { const g = localStorage.getItem("itp_usuario_sesion"); return g ? JSON.parse(g) : null; } catch { return null; }
       });
@@ -184,6 +390,7 @@
       };
 
       useEffect(() => { cargarDatosUsuario(); }, [usuarioActivo]);
+      useEffect(() => { if (vistaActual === "auth") setLamparaOn(false); }, [vistaActual]);
 
       const cambiarDigitoOTP = (index, valor) => {
         const soloNumero = valor.replace(/[^0-9]/g, "").slice(-1);
@@ -300,7 +507,7 @@
               </p>
               <div className="mt-12 flex justify-center gap-4">
                 {!usuarioActivo ? (
-                  <button onClick={() => { setModoAuth("registro"); setErrorAuth(null); setVistaActual("auth"); }} className="px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-500 font-extrabold text-white shadow-[0_0_20px_rgba(37,99,235,0.4)] transition-all transform hover:-translate-y-1">Comenzar Ahora</button>
+                  <button onClick={() => { setModoAuth("registro"); setErrorAuth(null); setVistaActual("auth"); }} className="btn-gradient px-8 py-4 rounded-xl font-extrabold text-white transition-all transform hover:-translate-y-1">Comenzar Ahora</button>
                 ) : (
                   <button onClick={() => setVistaActual("portafolio")} className="px-8 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-white shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all transform hover:-translate-y-1">Ir a Mi Portafolio →</button>
                 )}
@@ -308,51 +515,145 @@
             </main>
           )}
 
-          {/* AUTH */}
+          {/* AUTH — Cuarto con lámpara */}
           {vistaActual === "auth" && (
-            <section className="max-w-md mx-auto px-6 py-16">
-              <div className="glass-panel p-8 rounded-3xl shadow-2xl">
-                <div className="flex gap-2 mb-8 p-1.5 bg-slate-950/50 rounded-xl border border-white/5">
-                  <button onClick={() => { setModoAuth("registro"); setErrorAuth(null); }} className={`flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${modoAuth === "registro" ? "bg-slate-800 text-white shadow-md" : "text-slate-500 hover:text-slate-300"}`}>Registro</button>
-                  <button onClick={() => { setModoAuth("login"); setErrorAuth(null); }} className={`flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${modoAuth === "login" ? "bg-slate-800 text-white shadow-md" : "text-slate-500 hover:text-slate-300"}`}>Login</button>
+            <section className={`lamp-room ${lamparaOn ? "on" : ""}`} style={{ "--lamp": colorLampara }}>
+              <div className="lamp-stars absolute inset-0 pointer-events-none">
+                {estrellas.map((s, i) => (
+                  <span key={i} style={{ left: s.x + "%", top: s.y + "%", width: s.r, height: s.r, animationDelay: s.d + "s" }} />
+                ))}
+              </div>
+              <div className="lamp-ambient"></div>
+
+              <div className="lamp-colors" title="Color de la luz">
+                {COLORES_LAMPARA.map((c) => (
+                  <button key={c.valor} type="button" aria-label={`Luz ${c.nombre}`} title={c.nombre}
+                    onClick={() => setColorLampara(c.valor)}
+                    className={`lamp-dot no-shine ${colorLampara === c.valor ? "activo" : ""}`}
+                    style={{ background: c.valor }} />
+                ))}
+              </div>
+
+              <div className="lamp-stage">
+                {/* LÁMPARA */}
+                <div className="lamp-wrap">
+                  <svg className="lamp-svg" width="240" height="330" viewBox="0 0 240 330" aria-hidden="false">
+                    <defs>
+                      <linearGradient id="lampBeam" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" style={{ stopColor: "var(--lamp)", stopOpacity: 0.55 }} />
+                        <stop offset="100%" style={{ stopColor: "var(--lamp)", stopOpacity: 0 }} />
+                      </linearGradient>
+                      <linearGradient id="lampMetal" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#4a4c55" />
+                        <stop offset="55%" stopColor="#25262c" />
+                        <stop offset="100%" stopColor="#111216" />
+                      </linearGradient>
+                    </defs>
+
+                    {/* sombra y base */}
+                    <ellipse cx="80" cy="312" rx="62" ry="8" fill="#000" opacity="0.6" />
+                    <ellipse cx="80" cy="304" rx="50" ry="10" fill="url(#lampMetal)" stroke="#3a3c44" strokeWidth="1" />
+                    <ellipse cx="80" cy="300" rx="16" ry="4" fill="#2c2d33" />
+
+                    {/* brazos */}
+                    <line x1="80" y1="300" x2="52" y2="192" stroke="url(#lampMetal)" strokeWidth="7" strokeLinecap="round" />
+                    <line x1="52" y1="192" x2="122" y2="112" stroke="url(#lampMetal)" strokeWidth="6" strokeLinecap="round" />
+                    <circle className="lamp-joint" cx="52" cy="192" r="7" />
+                    <circle className="lamp-joint" cx="122" cy="112" r="6" />
+
+                    {/* pantalla + haz de luz */}
+                    <g transform="translate(132 116) rotate(-35)">
+                      <polygon className="lamp-beam" points="-30,42 30,42 200,470 -200,470" fill="url(#lampBeam)" />
+                      <path d="M-12,-6 Q0,-18 12,-6 L36,40 Q0,52 -36,40 Z" fill="url(#lampMetal)" stroke="#4b4d57" strokeWidth="1" />
+                      <ellipse className="lamp-rim" cx="0" cy="41" rx="36" ry="7" />
+                      <circle className="lamp-bulb" cx="0" cy="38" r="9" />
+                    </g>
+
+                    {/* cordón */}
+                    <line x1="141" y1="164" x2="141" y2={212 + jalon} stroke="#b08d3c" strokeWidth="1.5" />
+                    <g className="lamp-knob" role="button" tabIndex="0"
+                      aria-label={lamparaOn ? "Apagar lámpara" : "Encender lámpara"}
+                      transform={`translate(141 ${220 + jalon})`}
+                      onPointerDown={iniciarJalon} onPointerMove={moverJalon}
+                      onPointerUp={soltarJalon} onPointerCancel={soltarJalon}
+                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jalarAuto(); } }}>
+                      <circle cx="0" cy="0" r="18" fill="transparent" style={{ fill: "transparent" }} />
+                      <circle cx="0" cy="0" r="6" />
+                    </g>
+                  </svg>
+                  <p className="lamp-hint" onClick={jalarAuto}>
+                    {lamparaOn ? "Jala otra vez para apagar" : "Jala el cordón para encender"}
+                  </p>
                 </div>
 
-                {errorAuth && (
-                  <div className={`mb-6 p-4 rounded-xl border text-sm font-medium ${errorAuth.tipo === "ok" ? "bg-emerald-950/50 border-emerald-500/50 text-emerald-300" : "bg-red-950/50 border-red-500/50 text-red-300"}`}>{errorAuth.msg}</div>
-                )}
+                {/* FORMULARIO */}
+                <div className="lamp-card" aria-hidden={!lamparaOn} {...(!lamparaOn ? { inert: "" } : {})}>
+                  <div className="text-center mb-6">
+                    <img src="logo.png" alt="Syntax Alpha" className="w-12 h-12 object-contain mx-auto mb-3" style={{ filter: "drop-shadow(0 0 10px var(--lamp))" }} />
+                    <h2 className="lamp-title">
+                      {modoAuth === "login" ? "Bienvenido de vuelta" : modoAuth === "registro" ? "Crea tu cuenta" : "Verifica tu correo"}
+                    </h2>
+                    <p className="lamp-sub">
+                      {modoAuth === "login" ? "Inicia sesión para entrar a tu portafolio"
+                        : modoAuth === "registro" ? "Empieza a construir tu portafolio académico"
+                        : <>Enviamos un código a <span className="font-mono lamp-link">{correoEnProceso}</span></>}
+                    </p>
+                  </div>
 
-                {modoAuth === "registro" && (
-                  <form onSubmit={manejarRegistro} className="space-y-4">
-                    <h2 className="text-2xl font-extrabold text-white mb-6">Crear Cuenta</h2>
-                    <div><label className="block text-xs font-bold text-blue-400 mb-1">Nombre Completo *</label><input required type="text" value={nombreReg} onChange={e => setNombreReg(e.target.value)} className="w-full p-3.5 rounded-xl bg-slate-950/50 border border-slate-700 text-sm text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all outline-none" /></div>
-                    <div><label className="block text-xs font-bold text-blue-400 mb-1">Matrícula *</label><input required type="text" value={matriculaReg} onChange={e => setMatriculaReg(e.target.value)} className="w-full p-3.5 rounded-xl bg-slate-950/50 border border-slate-700 text-sm text-white font-mono focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all outline-none" /></div>
-                    <div><label className="block text-xs font-bold text-blue-400 mb-1">Correo Personal *</label><input required type="email" value={correoReg} onChange={e => setCorreoReg(e.target.value)} className="w-full p-3.5 rounded-xl bg-slate-950/50 border border-slate-700 text-sm text-white font-mono focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all outline-none" /></div>
-                    <div><label className="block text-xs font-bold text-blue-400 mb-1">Contraseña *</label><input required type="password" value={passwordReg} onChange={e => setPasswordReg(e.target.value)} className="w-full p-3.5 rounded-xl bg-slate-950/50 border border-slate-700 text-sm text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all outline-none" /></div>
-                    <button type="submit" disabled={procesandoAuth} className="w-full py-4 rounded-xl bg-blue-600 hover:bg-blue-500 font-extrabold text-white text-sm shadow-lg transition-all mt-2">Registrarse</button>
-                  </form>
-                )}
-
-                {modoAuth === "verificar_correo" && (
-                  <form onSubmit={manejarVerificarCorreo} className="space-y-6">
-                    <h2 className="text-2xl font-extrabold text-white text-center mb-2">Verifica tu correo</h2>
-                    <p className="text-sm text-slate-400 text-center mb-6">Enviamos un código a <span className="font-mono text-blue-400 font-bold">{correoEnProceso}</span></p>
-                    <div className="flex justify-center gap-2">
-                      {digitosOTP.map((dig, idx) => (
-                        <input key={idx} ref={el => inputsRef.current[idx] = el} type="text" maxLength="1" value={dig} onChange={e => cambiarDigitoOTP(idx, e.target.value)} className="w-12 h-14 rounded-xl bg-slate-950/50 border border-slate-700 focus:border-blue-500 text-center text-2xl font-mono font-extrabold text-white outline-none transition-all" />
-                      ))}
+                  {modoAuth !== "verificar_correo" && (
+                    <div className="lamp-tabs mb-6">
+                      <button type="button" onClick={() => { setModoAuth("login"); setErrorAuth(null); }} className={`lamp-tab no-shine ${modoAuth === "login" ? "activo" : ""}`}>Iniciar sesión</button>
+                      <button type="button" onClick={() => { setModoAuth("registro"); setErrorAuth(null); }} className={`lamp-tab no-shine ${modoAuth === "registro" ? "activo" : ""}`}>Crear cuenta</button>
                     </div>
-                    <button type="submit" disabled={procesandoAuth} className="w-full py-4 rounded-xl bg-blue-600 hover:bg-blue-500 font-extrabold text-white text-sm shadow-lg">Verificar</button>
-                  </form>
-                )}
+                  )}
 
-                {modoAuth === "login" && (
-                  <form onSubmit={manejarLogin} className="space-y-4">
-                    <h2 className="text-2xl font-extrabold text-white mb-6">Iniciar Sesión</h2>
-                    <div><label className="block text-xs font-bold text-blue-400 mb-1">Correo o Matrícula *</label><input required type="text" value={matriculaReg} onChange={e => setMatriculaReg(e.target.value)} className="w-full p-3.5 rounded-xl bg-slate-950/50 border border-slate-700 text-sm text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all outline-none" /></div>
-                    <div><label className="block text-xs font-bold text-blue-400 mb-1">Contraseña *</label><input required type="password" value={passwordReg} onChange={e => setPasswordReg(e.target.value)} className="w-full p-3.5 rounded-xl bg-slate-950/50 border border-slate-700 text-sm text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all outline-none" /></div>
-                    <button type="submit" disabled={procesandoAuth} className="w-full py-4 rounded-xl bg-blue-600 hover:bg-blue-500 font-extrabold text-white text-sm shadow-lg mt-2">Entrar</button>
-                  </form>
-                )}
+                  {errorAuth && (
+                    <div className={`mb-5 p-3.5 rounded-xl border text-sm font-medium ${errorAuth.tipo === "ok" ? "bg-emerald-950/50 border-emerald-500/50 text-emerald-300" : "bg-red-950/50 border-red-500/50 text-red-300"}`}>{errorAuth.msg}</div>
+                  )}
+
+                  {modoAuth === "registro" && (
+                    <form onSubmit={manejarRegistro} className="space-y-4">
+                      <div><label className="lamp-label">Nombre completo *</label><input required type="text" placeholder="Tu nombre" value={nombreReg} onChange={e => setNombreReg(e.target.value)} className="lamp-input" /></div>
+                      <div><label className="lamp-label">Matrícula *</label><input required type="text" placeholder="Ej. 23220128" value={matriculaReg} onChange={e => setMatriculaReg(e.target.value)} className="lamp-input font-mono" /></div>
+                      <div><label className="lamp-label">Correo personal *</label><input required type="email" placeholder="tucorreo@gmail.com" value={correoReg} onChange={e => setCorreoReg(e.target.value)} className="lamp-input font-mono" /></div>
+                      <div>
+                        <label className="lamp-label">Contraseña *</label>
+                        <div className="relative">
+                          <input required type={verPassword ? "text" : "password"} placeholder="••••••••" value={passwordReg} onChange={e => setPasswordReg(e.target.value)} className="lamp-input pr-16" />
+                          <button type="button" onClick={() => setVerPassword(!verPassword)} className="no-shine absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 hover:text-white">{verPassword ? "Ocultar" : "Ver"}</button>
+                        </div>
+                      </div>
+                      <button type="submit" disabled={procesandoAuth} className="lamp-btn mt-2">{procesandoAuth ? "Creando cuenta..." : "Registrarme →"}</button>
+                    </form>
+                  )}
+
+                  {modoAuth === "verificar_correo" && (
+                    <form onSubmit={manejarVerificarCorreo} className="space-y-6">
+                      <div className="flex justify-center gap-2">
+                        {digitosOTP.map((dig, idx) => (
+                          <input key={idx} ref={el => inputsRef.current[idx] = el} type="text" inputMode="numeric" maxLength="1" value={dig} onChange={e => cambiarDigitoOTP(idx, e.target.value)} className="lamp-input !w-11 !px-0 h-14 text-center text-2xl font-mono font-extrabold" />
+                        ))}
+                      </div>
+                      <button type="submit" disabled={procesandoAuth} className="lamp-btn">{procesandoAuth ? "Verificando..." : "Verificar"}</button>
+                      <p className="text-center text-xs text-slate-500">¿Correo equivocado? <button type="button" onClick={() => { setModoAuth("registro"); setErrorAuth(null); }} className="no-shine lamp-link">Volver</button></p>
+                    </form>
+                  )}
+
+                  {modoAuth === "login" && (
+                    <form onSubmit={manejarLogin} className="space-y-4">
+                      <div><label className="lamp-label">Correo o matrícula *</label><input required type="text" placeholder="Correo o matrícula" value={matriculaReg} onChange={e => setMatriculaReg(e.target.value)} className="lamp-input" /></div>
+                      <div>
+                        <label className="lamp-label">Contraseña *</label>
+                        <div className="relative">
+                          <input required type={verPassword ? "text" : "password"} placeholder="••••••••" value={passwordReg} onChange={e => setPasswordReg(e.target.value)} className="lamp-input pr-16" />
+                          <button type="button" onClick={() => setVerPassword(!verPassword)} className="no-shine absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 hover:text-white">{verPassword ? "Ocultar" : "Ver"}</button>
+                        </div>
+                      </div>
+                      <button type="submit" disabled={procesandoAuth} className="lamp-btn mt-2">{procesandoAuth ? "Entrando..." : "Entrar →"}</button>
+                      <p className="text-center text-xs text-slate-500 pt-1">¿No tienes cuenta? <button type="button" onClick={() => { setModoAuth("registro"); setErrorAuth(null); }} className="no-shine lamp-link">Crear una</button></p>
+                    </form>
+                  )}
+                </div>
               </div>
             </section>
           )}
@@ -366,9 +667,9 @@
                   <p className="text-sm text-slate-400 mt-1">Haz clic en una materia para visualizar su ruta de dependencias.</p>
                 </div>
                 <div className="flex gap-4 text-xs font-bold bg-slate-950/50 px-4 py-2 rounded-xl border border-slate-800">
-                  <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.6)]"></div> Requisito</div>
+                  <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.6)]"></div> Materia Anterior</div>
                   <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]"></div> Seleccionada</div>
-                  <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]"></div> Desbloquea</div>
+                  <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]"></div> Materia Siguiente</div>
                 </div>
               </div>
               
@@ -378,15 +679,19 @@
                     <div className="bg-gradient-to-r from-blue-900/50 to-slate-900/50 border border-blue-500/30 text-blue-200 text-center py-3 rounded-xl font-bold text-sm shadow-[0_0_15px_rgba(59,130,246,0.1)] sticky top-20 z-10 backdrop-blur-md">{sem}° Semestre</div>
                     
                     {(materias || [])
-                      .filter((m) => m.semestre === sem && !MATERIAS_OCULTAS.includes(m.nombre))
+                      .filter((m) => m.semestre === sem && MATERIAS_VALIDAS.includes(normalizar(m.nombre)))
                       .map((m) => {
                       const tieneEvidencias = m.total_evidencias > 0;
                       
-                      // Evaluamos por nombre exacto
-                      const depsFoco = materiaFoco ? (RETICULA_DEPENDENCIAS[materiaFoco.nombre] || { previas: [], siguientes: [] }) : { previas: [], siguientes: [] };
+                      // Evaluamos usando el nombre normalizado (sin acentos, minúsculas)
+                      const focoNorm = materiaFoco ? normalizar(materiaFoco.nombre) : "";
+                      const depsFoco = materiaFoco ? (MAPA_CONEXIONES[focoNorm] || { previas: [], siguientes: [] }) : { previas: [], siguientes: [] };
+                      
+                      const nombreActualNorm = normalizar(m.nombre);
+                      
                       const isFoco = materiaFoco?.id === m.id;
-                      const isPrevia = materiaFoco && depsFoco.previas.includes(m.nombre);
-                      const isSiguiente = materiaFoco && depsFoco.siguientes.includes(m.nombre);
+                      const isPrevia = materiaFoco && depsFoco.previas.includes(nombreActualNorm);
+                      const isSiguiente = materiaFoco && depsFoco.siguientes.includes(nombreActualNorm);
                       const isAtenuada = materiaFoco && !isFoco && !isPrevia && !isSiguiente;
 
                       // Clases base y dinámicas
@@ -453,7 +758,7 @@
                     <label className="block text-xs font-bold text-blue-400 mb-1.5 uppercase tracking-wider">Materia *</label>
                     <select value={materiaSeleccionada} onChange={(e) => setMateriaSeleccionada(e.target.value)} className="w-full p-4 rounded-xl bg-slate-950/50 border border-slate-700 text-sm text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all outline-none appearance-none">
                       {(materias || [])
-                        .filter(m => !MATERIAS_OCULTAS.includes(m.nombre))
+                        .filter(m => MATERIAS_VALIDAS.includes(normalizar(m.nombre)))
                         .map((m) => (<option key={m.id} value={m.id}>[{m.semestre}°] {m.clave} - {m.nombre}</option>))}
                     </select>
                   </div>
@@ -471,7 +776,7 @@
                     {colaArchivos.length > 0 && <div className="mt-6 text-left space-y-2">{colaArchivos.map((f, i) => (<div key={i} className="flex justify-between items-center bg-slate-900 px-4 py-2 rounded-lg text-xs border border-slate-700"><span className="text-white truncate max-w-[80%]">📄 {f.name}</span><button type="button" onClick={() => setColaArchivos(colaArchivos.filter((_, idx) => idx !== i))} className="text-red-400 hover:text-red-300 font-bold">✕</button></div>))}</div>}
                   </div>
                   
-                  <button type="submit" disabled={subiendo} className="w-full py-4 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 font-extrabold text-white text-sm uppercase tracking-wider shadow-[0_0_20px_rgba(37,99,235,0.3)] transition-all transform hover:-translate-y-0.5 disabled:opacity-50">
+                  <button type="submit" disabled={subiendo} className="btn-gradient w-full py-4 rounded-xl font-extrabold text-white text-sm uppercase tracking-wider shadow-[0_0_20px_rgba(37,99,235,0.3)] transition-all transform hover:-translate-y-0.5 disabled:opacity-50">
                     {subiendo ? "Analizando con IA..." : `Guardar y Analizar`}
                   </button>
                 </form>
