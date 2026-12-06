@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/png" href="logo.png" />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <title>Syntax Alpha - Portafolio Académico</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -225,6 +225,69 @@
     .acceso-barra { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 0.5rem; }
     .acceso-barra span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #10b981, #6ee7b7); animation: barra 2.3s ease forwards; }
     @keyframes barra { to { width: 100%; } }
+
+    /* ===================== CV PROFESIONAL ===================== */
+    .cv-modal { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,0.88); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+    .cv-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 0.8rem 1.25rem; background: rgba(15,23,42,0.95); border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .cv-scroll { flex: 1; overflow: auto; padding: 1.5rem 1rem 3rem; }
+    .cv-zoom { width: 8.5in; margin: 0 auto; box-shadow: 0 25px 60px rgba(0,0,0,0.5); }
+
+    .cv-page {
+      width: 8.5in; min-height: 11in; display: grid; grid-template-columns: 35% 65%;
+      font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; color: #3f3f46;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .cv-side { padding: 0.45in 0 0.4in; }
+    .cv-photo-wrap { display: flex; justify-content: center; margin-bottom: 0.32in; }
+    .cv-photo { width: 1.65in; height: 1.65in; border-radius: 50%; object-fit: cover; border: 6px solid #fff; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+    .cv-initials { display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', Georgia, serif; font-size: 44px; font-weight: 600; }
+    .cv-side-title { margin: 0.24in 0.18in 0.13in 0; padding: 6px 0.3in; font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+    .cv-contact, .cv-skills { list-style: none; margin: 0; padding: 0 0.3in; font-size: 10.5px; }
+    .cv-contact li { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+    .cv-ico { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+    .cv-mail { font-size: 9.2px; overflow-wrap: anywhere; line-height: 1.35; }
+    .cv-skills li { position: relative; padding-left: 13px; margin-bottom: 5px; line-height: 1.35; }
+    .cv-skills li::before { content: ""; position: absolute; left: 0; top: 5px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .cv-bars { padding: 0 0.3in; font-size: 10px; }
+    .cv-bars > div { margin-bottom: 9px; }
+    .cv-bar-label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .cv-bar { height: 7px; border-radius: 2px; overflow: hidden; }
+    .cv-bar span { display: block; height: 100%; }
+    .cv-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin-top: 12px; }
+    .cv-stats strong { display: block; font-size: 17px; font-weight: 700; }
+    .cv-stats span { font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
+    .cv-edu { padding: 0 0.3in; font-size: 10.5px; display: flex; flex-direction: column; gap: 3px; }
+    .cv-edu strong { font-size: 10.5px; font-weight: 700; line-height: 1.35; margin-bottom: 2px; }
+    .cv-edu-extra { margin-top: 4px; font-style: italic; opacity: 0.9; }
+
+    .cv-main { background: #fff; display: flex; flex-direction: column; }
+    .cv-head { padding: 0.5in 0.45in 0.3in; }
+    .cv-name { font-family: 'Playfair Display', Georgia, serif; font-weight: 500; font-size: 34px; line-height: 1.1; margin: 0; }
+    .cv-role { margin-top: 10px; font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #52525b; }
+    .cv-profile { margin-top: 12px; font-size: 10.2px; line-height: 1.6; text-align: justify; color: #52525b; }
+    .cv-section-title { margin: 0.26in 0 0.12in 0; padding: 6px 0.3in; font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+    .cv-timeline { margin: 0.05in 0.45in 0 0.45in; border-left: 1.5px solid; padding-left: 0.22in; }
+    .cv-item { position: relative; padding-bottom: 0.2in; break-inside: avoid; page-break-inside: avoid; }
+    .cv-dot { position: absolute; left: calc(-0.22in - 5px); top: 3px; width: 8px; height: 8px; border-radius: 50%; }
+    .cv-item-date { font-size: 10px; color: #52525b; }
+    .cv-item-title { font-size: 13.5px; font-weight: 500; color: #27272a; margin: 3px 0 5px; line-height: 1.3; }
+    .cv-item-title span { color: #71717a; font-weight: 400; }
+    .cv-item-text { font-size: 9.8px; line-height: 1.6; text-align: justify; color: #52525b; margin: 0; }
+    .cv-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .cv-tags span { font-size: 8.5px; border: 1px solid; border-radius: 999px; padding: 1px 7px; }
+    .cv-empty { padding: 0 0.45in; font-size: 11px; color: #71717a; }
+    .cv-foot { margin-top: auto; padding: 0.2in 0.45in 0.3in; font-size: 8.5px; color: #a1a1aa; text-align: right; letter-spacing: 0.05em; }
+
+    @media print {
+      @page { size: letter; margin: 0.45in 0 0.4in 0; }
+      @page :first { margin: 0; }
+      html, body { background: #fff !important; }
+      body.cv-abierto > *:not(.cv-modal) { display: none !important; }
+      body.cv-abierto .cv-modal { position: static; background: none; backdrop-filter: none; display: block; }
+      body.cv-abierto .cv-toolbar { display: none !important; }
+      body.cv-abierto .cv-scroll { overflow: visible; padding: 0; }
+      body.cv-abierto .cv-zoom { zoom: 1 !important; box-shadow: none; margin: 0; }
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased">
@@ -321,6 +384,189 @@
       { nombre: "Verde", valor: "#4ade80" },
       { nombre: "Blanca", valor: "#e2e8f0" },
     ];
+
+    // ===================== CURRÍCULUM PROFESIONAL =====================
+    const TEMAS_CV = {
+      rosa:    { nombre: "Rosa",    side: "#c3918b", sideText: "#ffffff", band: "#f6e4e2", bandText: "#3d2b29", accent: "#9c6a65", head: "#f9eceb", name: "#3a2b2a" },
+      marino:  { nombre: "Marino",  side: "#1f3b5c", sideText: "#ffffff", band: "#e3ebf5", bandText: "#1b2f48", accent: "#2f5f93", head: "#eef3f9", name: "#16283d" },
+      grafito: { nombre: "Grafito", side: "#3d434d", sideText: "#ffffff", band: "#eceef1", bandText: "#262a31", accent: "#5e6672", head: "#f4f5f7", name: "#20242a" },
+      verde:   { nombre: "Petróleo",side: "#2e5d61", sideText: "#ffffff", band: "#e1eeed", bandText: "#1d3c3f", accent: "#3f7c80", head: "#eef6f5", name: "#1b3436" },
+    };
+
+    const MESES_CV = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    const fechaCV = (f) => {
+      if (!f) return "";
+      const [a, m] = f.split(" ")[0].split("-");
+      return `${MESES_CV[(parseInt(m, 10) || 1) - 1]} ${a}`;
+    };
+    const recortarCV = (txt, max = 420) => {
+      if (!txt) return "";
+      const limpio = txt.replace(/\s+/g, " ").trim();
+      if (limpio.length <= max) return limpio;
+      const corte = limpio.slice(0, max);
+      const punto = corte.lastIndexOf(". ");
+      return punto > max * 0.55 ? corte.slice(0, punto + 1) : corte.slice(0, corte.lastIndexOf(" ")) + "…";
+    };
+    const capitalizar = (s) => (s || "").charAt(0).toUpperCase() + (s || "").slice(1);
+
+    function CurriculumVitae({ datos, tema }) {
+      const T = TEMAS_CV[tema] || TEMAS_CV.rosa;
+      const est = datos.estudiante || {};
+      const met = datos.metricas || {};
+      const habilidades = (met.stack_dominado || []).slice(0, 14);
+      const anioIngreso = /^\d{2}/.test(est.matricula || "") ? "20" + est.matricula.slice(0, 2) : null;
+      const iniciales = (est.nombre || "U").split(" ").filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase();
+
+      const proyectos = [];
+      (datos.portafolio_por_materia || []).forEach(m => (m.evidencias || []).forEach(ev => proyectos.push({ ...ev, materia: m.nombre_materia, clave: m.clave, semestre: m.semestre })));
+      proyectos.sort((a, b) => (b.semestre - a.semestre) || (b.fecha || "").localeCompare(a.fecha || ""));
+
+      // Perfil: primera oración del perfil IA + las habilidades principales (sin repetir toda la lista)
+      const perfilCV = (() => {
+        const base = (est.perfil_ia || "").split("Dominio comprobado")[0].trim();
+        const top = habilidades.slice(0, 5);
+        if (!top.length) return est.perfil_ia || "";
+        const lista = top.length > 1 ? top.slice(0, -1).join(", ") + " y " + top[top.length - 1] : top[0];
+        return `${base} Experiencia práctica comprobada en ${lista.toLowerCase()}, con evidencias analizadas y verificadas por proyecto.`;
+      })();
+
+      const porcentaje = Math.max(0, Math.min(100, met.porcentaje_reticula || 0));
+      const barras = [
+        { etiqueta: "Retícula con evidencia", valor: porcentaje, texto: `${porcentaje}%` },
+        { etiqueta: "Avance de la carrera", valor: Math.min(100, Math.round(((est.semestre_actual || 0) / 9) * 100)), texto: `${est.semestre_actual || "-"}° de 9` },
+      ];
+
+      const SideTitle = ({ children }) => (
+        <div className="cv-side-title" style={{ background: T.band, color: T.bandText }}>{children}</div>
+      );
+
+      return (
+        <div className="cv-page" style={{ "--cv-side": T.side, "--cv-accent": T.accent, background: `linear-gradient(to right, ${T.side} 0, ${T.side} 35%, #ffffff 35%)` }}>
+          {/* ===== COLUMNA LATERAL ===== */}
+          <aside className="cv-side" style={{ color: T.sideText }}>
+            <div className="cv-photo-wrap">
+              {est.foto_url
+                ? <img src={`${API_BASE}${est.foto_url}`} alt={est.nombre} className="cv-photo" />
+                : <div className="cv-photo cv-initials" style={{ color: T.side }}>{iniciales}</div>}
+            </div>
+
+            <SideTitle>Contacto</SideTitle>
+            <ul className="cv-contact">
+              <li><span className="cv-ico" style={{ color: T.side }}>✉</span><span className="cv-mail">{est.correo}</span></li>
+              <li><span className="cv-ico" style={{ color: T.side }}>#</span><span>Matrícula {est.matricula}</span></li>
+              <li><span className="cv-ico" style={{ color: T.side }}>⌂</span><span>Puebla, México</span></li>
+            </ul>
+
+            {habilidades.length > 0 && (<>
+              <SideTitle>Habilidades</SideTitle>
+              <ul className="cv-skills">{habilidades.map(h => <li key={h}>{h}</li>)}</ul>
+            </>)}
+
+            <SideTitle>Indicadores</SideTitle>
+            <div className="cv-bars">
+              {barras.map(b => (
+                <div key={b.etiqueta}>
+                  <div className="cv-bar-label"><span>{b.etiqueta}</span><span>{b.texto}</span></div>
+                  <div className="cv-bar" style={{ background: T.band }}><span style={{ width: `${b.valor}%`, background: T.accent }}></span></div>
+                </div>
+              ))}
+              <div className="cv-stats">
+                <div><strong>{met.total_evidencias || 0}</strong><span>proyectos</span></div>
+                <div><strong>{met.materias_con_evidencia || 0}</strong><span>materias</span></div>
+                <div><strong>{met.total_archivos || 0}</strong><span>archivos</span></div>
+              </div>
+            </div>
+
+            <SideTitle>Educación</SideTitle>
+            <div className="cv-edu">
+              <strong>Ingeniería en Tecnologías de la Información y Comunicaciones</strong>
+              <span>{anioIngreso ? `${anioIngreso} – Actualidad` : "En curso"}</span>
+              <span>Instituto Tecnológico de Puebla</span>
+              <span className="cv-edu-extra">Especialidad: Análisis de Datos</span>
+            </div>
+          </aside>
+
+          {/* ===== COLUMNA PRINCIPAL ===== */}
+          <main className="cv-main">
+            <header className="cv-head" style={{ background: T.head }}>
+              <h1 className="cv-name" style={{ color: T.name }}>{est.nombre}</h1>
+              <div className="cv-role">Estudiante de Ingeniería en TICs · {est.semestre_actual}° semestre</div>
+              <p className="cv-profile">{perfilCV}</p>
+            </header>
+
+            <div className="cv-section-title" style={{ background: T.band, color: T.bandText }}>Proyectos y experiencia académica</div>
+
+            {proyectos.length === 0 ? (
+              <p className="cv-empty">Aún no hay proyectos registrados. Sube evidencias para que aparezcan aquí.</p>
+            ) : (
+              <div className="cv-timeline" style={{ borderColor: T.accent }}>
+                {proyectos.map(p => (
+                  <article key={p.id} className="cv-item">
+                    <span className="cv-dot" style={{ background: T.accent }}></span>
+                    <div className="cv-item-date">{p.semestre}° semestre · {fechaCV(p.fecha)}</div>
+                    <h3 className="cv-item-title">{capitalizar(p.titulo)} <span>· {p.materia}</span></h3>
+                    <p className="cv-item-text">{recortarCV(p.analisis_ia || p.descripcion)}</p>
+                    {(p.tags_ia || []).length > 0 && (
+                      <div className="cv-tags">
+                        {p.tags_ia.slice(0, 6).map(t => <span key={t} style={{ borderColor: T.accent, color: T.accent }}>{t}</span>)}
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+
+            <footer className="cv-foot">Portafolio verificado en Syntax Alpha · Ingeniería en TICs, ITP</footer>
+          </main>
+        </div>
+      );
+    }
+
+    function ModalCV({ datos, onCerrar }) {
+      const [tema, setTema] = useState(() => { try { return localStorage.getItem("itp_tema_cv") || "rosa"; } catch { return "rosa"; } });
+      const [zoom, setZoom] = useState(1);
+      useEffect(() => { try { localStorage.setItem("itp_tema_cv", tema); } catch {} }, [tema]);
+      useEffect(() => {
+        document.body.classList.add("cv-abierto");
+        const ajustar = () => setZoom(Math.min(1, (window.innerWidth - 32) / 816));
+        ajustar(); window.addEventListener("resize", ajustar);
+        const esc = (e) => { if (e.key === "Escape") onCerrar(); };
+        window.addEventListener("keydown", esc);
+        return () => { document.body.classList.remove("cv-abierto"); window.removeEventListener("resize", ajustar); window.removeEventListener("keydown", esc); };
+      }, []);
+      const descargar = () => {
+        const t = document.title;
+        document.title = `CV - ${datos.estudiante?.nombre || "Estudiante"}`;
+        window.print();
+        setTimeout(() => { document.title = t; }, 500);
+      };
+      return ReactDOM.createPortal(
+        <div className="cv-modal">
+          <div className="cv-toolbar">
+            <div className="flex items-center gap-3">
+              <span className="text-sm font-bold text-white">Tu CV</span>
+              <div className="flex gap-1.5">
+                {Object.entries(TEMAS_CV).map(([k, v]) => (
+                  <button key={k} type="button" title={v.nombre} onClick={() => setTema(k)}
+                    className={`no-shine w-6 h-6 rounded-full border-2 transition-transform hover:scale-110 ${tema === k ? "border-white scale-110" : "border-transparent"}`}
+                    style={{ background: v.side }} />
+                ))}
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button type="button" onClick={descargar} className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">⬇ Descargar PDF</button>
+              <button type="button" onClick={onCerrar} className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-red-600 text-white text-xs font-bold">Cerrar ✕</button>
+            </div>
+          </div>
+          <div className="cv-scroll" onClick={onCerrar}>
+            <div className="cv-zoom" style={{ zoom }} onClick={e => e.stopPropagation()}>
+              <CurriculumVitae datos={datos} tema={tema} />
+            </div>
+          </div>
+        </div>,
+        document.body
+      );
+    }
 
     // Fondo tecnológico (circuitos azules, rayos diagonales y ondas)
     function TechFondo() {
@@ -495,6 +741,7 @@
       const [datosPortafolio, setDatosPortafolio] = useState(null);
       const [semestreActivoHistorial, setSemestreActivoHistorial] = useState("TODOS");
       const [archivoEnVisor, setArchivoEnVisor] = useState(null);
+      const [verCV, setVerCV] = useState(false);
       const [textoCodigoVisor, setTextoCodigoVisor] = useState("");
       
       // Retícula State
@@ -1039,7 +1286,7 @@
                       </div>
                       
                       <div className="pt-6 space-y-3 print:hidden">
-                        <button onClick={() => window.print()} className="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm shadow-lg transition-all border border-slate-600">🖨️ Imprimir CV</button>
+                        <button onClick={() => setVerCV(true)} className="btn-gradient w-full py-3 rounded-xl text-white font-bold text-sm shadow-lg">📄 Ver y descargar mi CV</button>
                         <button onClick={() => setVistaActual("subir")} className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg transition-all">+ Subir Evidencia</button>
                       </div>
                     </div>
@@ -1115,6 +1362,8 @@
               )}
             </section>
           )}
+
+          {verCV && datosPortafolio && <ModalCV datos={datosPortafolio} onCerrar={() => setVerCV(false)} />}
 
           {/* VISOR DE ARCHIVOS */}
           {archivoEnVisor && (
