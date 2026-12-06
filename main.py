@@ -201,7 +201,7 @@ def calcular_semestre_vigente(usuario: Usuario) -> dict:
             return {"semestre_calculado": sem_base, "modo": "Automático", "explicacion": f"Cursando {sem_base}° semestre."}
         dias_extra = (hoy - fin_sem).days
         semestres_adicionales = (dias_extra // 180) + 1
-        nuevo_semestre = min(9, sem_base + semestres_adicionales)
+        nuevo_semestre = min(10, sem_base + semestres_adicionales)
         return {"semestre_calculado": nuevo_semestre, "modo": "Automático", "explicacion": f"Actualizado automáticamente a {nuevo_semestre}° semestre."}
     except Exception:
         return {"semestre_calculado": sem_base, "modo": "Manual", "explicacion": f"Semestre {sem_base}° activo."}
@@ -567,6 +567,48 @@ def leer_archivo_texto(archivo_id: int, db: Session = Depends(get_db)):
     ruta_real = arch.ruta_servidor.replace("/archivos/", f"{UPLOAD_DIR}/")
     if not os.path.exists(ruta_real): raise HTTPException(status_code=404, detail="Archivo físico no encontrado")
     with open(ruta_real, "r", encoding="utf-8", errors="replace") as f: return f.read()
+
+# --- ENDPOINTS DE PERFIL (foto y semestre) ---
+EXT_FOTO_PERMITIDAS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+
+@app.post("/api/perfil/{estudiante_id}/foto")
+async def actualizar_foto_perfil(estudiante_id: int, foto: UploadFile = File(...), db: Session = Depends(get_db)):
+    usuario = db.query(Usuario).filter(Usuario.id == estudiante_id).first()
+    if not usuario: raise HTTPException(status_code=404, detail="Estudiante no encontrado.")
+    ext = os.path.splitext(foto.filename or "")[1].lower()
+    if ext not in EXT_FOTO_PERMITIDAS or not (foto.content_type or "").startswith("image/"):
+        raise HTTPException(status_code=400, detail="La foto debe ser una imagen JPG, PNG, WEBP o GIF.")
+    contenido = await foto.read()
+    if len(contenido) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="La foto no puede pesar más de 5 MB.")
+
+    carpeta_perfil = os.path.join(UPLOAD_DIR, "perfiles")
+    os.makedirs(carpeta_perfil, exist_ok=True)
+    nombre_foto = f"{usuario.matricula}_{uuid.uuid4().hex[:8]}{ext}"
+    with open(os.path.join(carpeta_perfil, nombre_foto), "wb") as f: f.write(contenido)
+
+    # Borra la foto anterior para no llenar el disco
+    if usuario.foto_url and usuario.foto_url.startswith("/archivos/perfiles/"):
+        anterior = usuario.foto_url.replace("/archivos/", f"{UPLOAD_DIR}/")
+        try:
+            if os.path.exists(anterior): os.remove(anterior)
+        except OSError: pass
+
+    usuario.foto_url = f"/archivos/perfiles/{nombre_foto}"
+    db.commit()
+    return {"mensaje": "Foto actualizada.", "foto_url": usuario.foto_url}
+
+@app.post("/api/perfil/{estudiante_id}/semestre")
+def actualizar_semestre(estudiante_id: int, semestre: int = Form(...), db: Session = Depends(get_db)):
+    usuario = db.query(Usuario).filter(Usuario.id == estudiante_id).first()
+    if not usuario: raise HTTPException(status_code=404, detail="Estudiante no encontrado.")
+    if semestre < 1 or semestre > 10:
+        raise HTTPException(status_code=400, detail="El semestre debe estar entre 1 y 10.")
+    usuario.semestre_base = semestre
+    usuario.modo_semestre = "MANUAL"
+    db.commit()
+    info_sem = calcular_semestre_vigente(usuario)
+    return {"mensaje": "Semestre actualizado.", "semestre_actual": info_sem["semestre_calculado"], "explicacion_semestre": info_sem["explicacion"]}
 
 @app.get("/api/portafolio/{estudiante_id}")
 def obtener_portafolio_curricular(estudiante_id: int, db: Session = Depends(get_db)):
